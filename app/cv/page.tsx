@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { Container } from '@/components/container';
 import { Mail, MapPin } from 'lucide-react';
 import { PrintButton } from '@/components/print-button';
-import { PUBLICATIONS_BY_DATE, formatAuthors, shortLink } from '@/lib/publications';
+import { PUBLICATIONS_BY_DATE, IN_PREP, formatAuthors, shortLink } from '@/lib/publications';
 import { TALKS_BY_DATE } from '@/lib/talks';
 import { LINKS, PROFILE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'CV',
   description:
-    'Curriculum vitae of Adam Lahouari, postdoctoral researcher at NYU Chemistry (Tuckerman Group).',
+    'Curriculum vitae of Adam Lahouari, postdoctoral associate at NYU Tandon (Rauscher Group).',
 };
 
 const MONTHS = [
@@ -95,7 +95,7 @@ function CVPage() {
           <div className="space-y-4">
             <div>
               <div className="flex justify-between items-baseline mb-1">
-                <h3 className="font-semibold">Ph.D. in Physical Chemistry (Chimie Physique)</h3>
+                <h3 className="font-semibold">Ph.D. in Theoretical Chemistry</h3>
                 <span className="text-sm text-fg-muted print:text-black">2021 – 2024</span>
               </div>
               <p className="text-fg-muted print:text-black">Sorbonne Université, Paris, France</p>
@@ -118,7 +118,7 @@ function CVPage() {
             <div>
               <div className="flex justify-between items-baseline mb-1">
                 <h3 className="font-semibold">
-                  Double M.Sc. in Chemistry / Theoretical Chemistry
+                  M.Sc. in Advanced Spectroscopy in Chemistry
                 </h3>
                 <span className="text-sm text-fg-muted print:text-black">2019 – 2021</span>
               </div>
@@ -137,15 +137,30 @@ function CVPage() {
           <div className="space-y-4">
             <div>
               <div className="flex justify-between items-baseline mb-1">
+                <h3 className="font-semibold">Postdoctoral Associate</h3>
+                <span className="text-sm text-fg-muted print:text-black">Oct 2026 – present</span>
+              </div>
+              <p className="text-fg-muted print:text-black">
+                New York University, Tandon School of Engineering, Department of Chemical and
+                Biomolecular Engineering
+              </p>
+              <p className="text-sm text-fg-muted print:text-black mt-1">
+                Rauscher Research Group — reactive machine-learned potentials coupled to
+                adaptive resolution simulations (H-AdResS) for reactive interfaces.
+              </p>
+            </div>
+            <div>
+              <div className="flex justify-between items-baseline mb-1">
                 <h3 className="font-semibold">Postdoctoral Researcher</h3>
-                <span className="text-sm text-fg-muted print:text-black">2024 – present</span>
+                <span className="text-sm text-fg-muted print:text-black">Nov 2024 – Sep 2026</span>
               </div>
               <p className="text-fg-muted print:text-black">
                 New York University, Department of Chemistry
               </p>
               <p className="text-sm text-fg-muted print:text-black mt-1">
                 Tuckerman Research Group — machine-learned interatomic potentials for
-                molecular crystals, active learning and foundation-model fine-tuning.
+                molecular crystals, free energy methods (REG-TI), active learning and
+                foundation-model fine-tuning.
               </p>
             </div>
           </div>
@@ -157,7 +172,7 @@ function CVPage() {
             Publications
           </h2>
           <ol className="space-y-3 list-decimal list-outside pl-5">
-            {PUBLICATIONS_BY_DATE.map((pub) => (
+            {PUBLICATIONS_BY_DATE.filter((pub) => pub.type !== 'in-prep').map((pub) => (
               <li key={pub.id} className="print:break-inside-avoid">
                 <span className="text-sm">
                   {formatAuthors(pub.authors, 6)} ({pub.year}). {pub.title}.{' '}
@@ -183,6 +198,16 @@ function CVPage() {
               </li>
             ))}
           </ol>
+          <h3 className="font-semibold mt-6 mb-3">In preparation</h3>
+          <ul className="space-y-3 list-disc list-outside pl-5">
+            {IN_PREP.map((pub) => (
+              <li key={pub.id} className="print:break-inside-avoid">
+                <span className="text-sm">
+                  {formatAuthors(pub.authors, 6).replace(/\.?$/, '.')} {pub.title}.
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Talks */}
@@ -202,6 +227,12 @@ function CVPage() {
                 <span className="text-fg-muted print:text-black">{talk.location}</span>
                 {' · '}
                 <span className="text-fg-muted print:text-black">{talk.type}</span>
+                {talk.award && (
+                  <>
+                    {' · '}
+                    <span className="font-medium">{talk.award}</span>
+                  </>
+                )}
                 <br />
                 <span className="italic">{talk.title}</span>
               </div>
@@ -216,17 +247,28 @@ function CVPage() {
           </h2>
           <div className="space-y-3 text-sm">
             <div>
-              <h3 className="font-semibold mb-1">Workshop Organization</h3>
+              <h3 className="font-semibold mb-1">Teaching</h3>
               <p className="text-fg-muted print:text-black">
-                Co-organized a workshop series on DFT, machine learning and molecular
-                dynamics at the NYU Simons Center for Computational Physical Chemistry.
+                Guest lecture in Statistical Mechanics (graduate, NYU Tandon, 2026); AI Applied
+                to Quantum Problems (graduate, NYU); Python Programming and Mathematical Tools
+                for Chemistry (undergraduate, Sorbonne Université).
               </p>
             </div>
             <div>
-              <h3 className="font-semibold mb-1">Graduate Student Mentoring</h3>
+              <h3 className="font-semibold mb-1">Workshop Organization</h3>
               <p className="text-fg-muted print:text-black">
-                Mentoring graduate students in the Tuckerman group on machine-learned
-                interatomic potentials for molecular crystals.
+                Intro to ML for Crystal Structures (Simons Foundation, 50+ participants, 2025);
+                Intro to MLIPs (2026); Python for Computational Chemistry (NYU); workshop series on
+                DFT, machine learning and molecular dynamics at the NYU Simons Center for
+                Computational Physical Chemistry.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-1">Mentoring</h3>
+              <p className="text-fg-muted print:text-black">
+                PhD student in DFT and machine-learned potentials (NYU, 2024–2026); summer
+                research intern (NYU, 2026); graduate and undergraduate co-authors of the
+                MolCryst-MLIPs database (NYU, 2025–2026).
               </p>
             </div>
           </div>
@@ -245,13 +287,13 @@ function CVPage() {
             <div>
               <h3 className="font-semibold mb-1">Software</h3>
               <p className="text-fg-muted print:text-black">
-                Python, PyTorch, MACE, ASE, CP2K, VASP, Gaussian, LAMMPS, Tinker-HP, ReaxFF
+                Python, PyTorch, JAX, MACE, FeNNol, ASE, i-PI, CP2K, VASP, Gaussian, ORCA, LAMMPS, Tinker-HP, ReaxFF
               </p>
             </div>
             <div>
               <h3 className="font-semibold mb-1">Methods</h3>
               <p className="text-fg-muted print:text-black">
-                Density Functional Theory, Molecular Dynamics, Machine-Learned Interatomic Potentials, Reactive Force Fields, Foundation-Model Fine-Tuning, Active Learning, Free Energy Methods, Polymorph Screening
+                Density Functional Theory, CCSD(T) Benchmarks, Molecular Dynamics, Path-Integral MD, Enhanced Sampling (Metadynamics, Umbrella Sampling), Machine-Learned Interatomic Potentials, Reactive Force Fields, Foundation-Model Fine-Tuning, Active Learning, Free Energy Methods, Adaptive Resolution Simulations, Polymorph Screening
               </p>
             </div>
           </div>

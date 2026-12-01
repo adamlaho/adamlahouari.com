@@ -35,18 +35,23 @@ DO  - 10.1021/acs.jctc.5c01610
 ER  -`,
   },
   'molcryst-2026': {
-    acs: 'Lahouari, A.; Ai, S.; Han, J.; Hoffstadt, J.; Hoellmer, P.; Infante, C.; et al. MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals. arXiv 2026, arXiv:2604.13897. DOI: 10.48550/arXiv.2604.13897',
-    apa: 'Lahouari, A., Ai, S., Han, J., Hoffstadt, J., Hoellmer, P., Infante, C., … Tuckerman, M. E. (2026). MolCryst-MLIPs: A machine-learned interatomic potentials database for molecular crystals. arXiv. https://doi.org/10.48550/arXiv.2604.13897',
+    acs: 'Lahouari, A.; Ai, S.; Han, J.; Hoffstadt, J.; Hoellmer, P.; Infante, C.; et al. MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals. J. Chem. Theory Comput. 2026, 22 (17), 8783–8796. DOI: 10.1021/acs.jctc.6c00735',
+    apa: 'Lahouari, A., Ai, S., Han, J., Hoffstadt, J., Hoellmer, P., Infante, C., … Tuckerman, M. E. (2026). MolCryst-MLIPs: A machine-learned interatomic potentials database for molecular crystals. Journal of Chemical Theory and Computation, 22(17), 8783–8796. https://doi.org/10.1021/acs.jctc.6c00735',
     chicago:
-      'Lahouari, Adam, Shen Ai, Jihye Han, Jillian Hoffstadt, Philipp Hoellmer, Charlotte Infante, et al. 2026. “MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals.” arXiv. https://doi.org/10.48550/arXiv.2604.13897.',
-    ris: `TY  - PREPRINT
+      'Lahouari, Adam, Shen Ai, Jihye Han, Jillian Hoffstadt, Philipp Hoellmer, Charlotte Infante, et al. 2026. “MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals.” Journal of Chemical Theory and Computation 22 (17): 8783–8796. https://doi.org/10.1021/acs.jctc.6c00735.',
+    ris: `TY  - JOUR
 TI  - MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals
 AU  - Lahouari, Adam
 AU  - Rogal, Jutta
 AU  - Tuckerman, Mark E.
 PY  - 2026
-PB  - arXiv
-DO  - 10.48550/arXiv.2604.13897
+JO  - Journal of Chemical Theory and Computation
+VL  - 22
+IS  - 17
+SP  - 8783
+EP  - 8796
+PB  - American Chemical Society
+DO  - 10.1021/acs.jctc.6c00735
 ER  -`,
   },
   'reaxff-sam-2024': {

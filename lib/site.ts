@@ -30,10 +30,10 @@ function normalizeOrigin(value: string): string {
 export const PROFILE = {
   name: 'Adam Lahouari',
   fullName: 'Adam Lahouari, Ph.D.',
-  jobTitle: 'Postdoctoral Researcher',
-  tagline: 'Postdoctoral Researcher · NYU Chemistry · Tuckerman Group',
+  jobTitle: 'Postdoctoral Associate',
+  tagline: 'Postdoctoral Associate · NYU Tandon · Rauscher Group',
   location: 'New York, NY',
-  email: 'adam.lahouari@nyu.edu',
+  email: 'lahouari.adam@gmail.com',
 
   /** Google Scholar profile id — used by lib/scholar.ts to fetch live metrics. */
   scholarId: 'AzbAZh4AAAAJ',
@@ -66,8 +66,14 @@ export const LINKS = {
 
 export const AFFILIATIONS = [
   {
+    name: 'NYU Tandon',
+    detail: 'Rauscher Research Group',
+    blurb: 'Reactive machine-learned potentials and adaptive resolution simulations',
+    long: 'New York University, Tandon School of Engineering, Department of Chemical and Biomolecular Engineering',
+  },
+  {
     name: 'NYU Chemistry',
-    detail: 'Tuckerman Research Group',
+    detail: 'Tuckerman Research Group (2024–2026)',
     blurb: 'Computational chemistry and molecular dynamics',
     long: 'New York University, Department of Chemistry',
   },

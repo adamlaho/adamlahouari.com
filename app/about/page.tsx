@@ -9,7 +9,7 @@ import { MapPin } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'About',
   description:
-    'Background and research trajectory of Adam Lahouari, postdoctoral researcher at NYU Chemistry working on machine-learned interatomic potentials.',
+    'Background and research trajectory of Adam Lahouari, postdoctoral associate at NYU Tandon working on reactive machine-learned interatomic potentials.',
 };
 
 function AboutPage() {
@@ -43,13 +43,20 @@ function AboutPage() {
                   <div className="flex items-start gap-2">
                     <span className="text-accent mt-0.5">•</span>
                     <span>
+                      New York University, Tandon School of Engineering, Department of Chemical
+                      and Biomolecular Engineering — Rauscher Group
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-accent mt-0.5">•</span>
+                    <span>
                       <a
                         href={LINKS.groupPage}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="hover:text-accent transition-colors"
                       >
-                        New York University, Department of Chemistry — Tuckerman Group
+                        New York University, Department of Chemistry — Tuckerman Group (2024–2026)
                       </a>
                     </span>
                   </div>
@@ -78,7 +85,7 @@ function AboutPage() {
               </p>
 
               <p>
-                I did my PhD at Sorbonne Université in Paris with Jean-Philip Piquemal and Johannes Richardi, on reactive force fields for metallic nanoparticles—how alkanethiolate monolayers assemble on silver surfaces and nanocrystals, and where the metallic core starts to restructure. Before that I did a double master's between the University of Lille and Jagiellonian University in Kraków, working on symmetry functions and self-assembled monolayers on gold. After defending in 2024 I moved to New York for a postdoc in Mark Tuckerman's group at NYU. The move shifted my research in unexpected ways—being embedded in a group that spans chemistry, physics, and computational methods has pushed me toward problems I wouldn't have encountered otherwise.
+                I did my PhD at Sorbonne Université in Paris with Jean-Philip Piquemal and Johannes Richardi, on reactive force fields for metallic nanoparticles—how alkanethiolate monolayers assemble on silver surfaces and nanocrystals, and where the metallic core starts to restructure. Before that I did a double master's between the University of Lille and Jagiellonian University in Kraków, working on symmetry functions and self-assembled monolayers on gold. After defending in 2024 I moved to New York for a postdoc in Mark Tuckerman's group at NYU. The move shifted my research in unexpected ways—being embedded in a group that spans chemistry, physics, and computational methods has pushed me toward problems I wouldn't have encountered otherwise. Since October 2026, I have been a postdoc in Phillip Rauscher's group at NYU Tandon, where I combine reactive machine-learned potentials with adaptive resolution simulations to study reactions at open interfaces.
               </p>
 
               <p>
@@ -90,9 +97,16 @@ function AboutPage() {
           {/* Affiliations row */}
           <div className="border-t border-border pt-12">
             <h3 className="text-xl font-semibold mb-8 text-center">
-              Research Affiliation
+              Research Affiliations
             </h3>
             <div className="max-w-md mx-auto text-center">
+              <div className="block bg-bg-elev border border-border rounded-[var(--radius-lg)] p-6 mb-3">
+                <h4 className="font-semibold text-lg mb-2">NYU Tandon</h4>
+                <p className="text-sm text-fg-muted">Rauscher Research Group</p>
+              </div>
+              <p className="text-sm text-fg-muted mb-8">
+                Reactive machine-learned potentials and adaptive resolution simulations
+              </p>
               <a
                 href={LINKS.groupPage}
                 target="_blank"
@@ -100,7 +114,7 @@ function AboutPage() {
                 className="block bg-bg-elev border border-border rounded-[var(--radius-lg)] p-6 mb-3 hover:border-accent/50 transition-colors"
               >
                 <h4 className="font-semibold text-lg mb-2">NYU Chemistry</h4>
-                <p className="text-sm text-fg-muted">Tuckerman Research Group</p>
+                <p className="text-sm text-fg-muted">Tuckerman Research Group (2024–2026)</p>
               </a>
               <p className="text-sm text-fg-muted">
                 Computational chemistry, molecular dynamics and machine-learned

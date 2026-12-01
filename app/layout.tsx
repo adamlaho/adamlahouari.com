@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: `%s — ${PROFILE.name}`,
   },
   description:
-    'Postdoctoral researcher at NYU Chemistry (Tuckerman Group) developing machine-learned interatomic potentials for molecular crystals and metallic nanoparticles.',
+    'Postdoctoral associate at NYU Tandon (Rauscher Group) developing reactive machine-learned interatomic potentials and free energy methods for surfaces, interfaces and molecular crystals.',
   openGraph: {
     siteName: PROFILE.name,
     type: 'website',
@@ -43,14 +43,13 @@ const personJsonLd = {
   jobTitle: PROFILE.jobTitle,
   email: PROFILE.email,
   description:
-    'Postdoctoral researcher at NYU Chemistry developing machine-learned interatomic potentials for molecular crystals and reactive force fields for metallic nanoparticles.',
+    'Postdoctoral associate at NYU Tandon (Rauscher Group) developing reactive machine-learned interatomic potentials and free energy methods for surfaces, interfaces and molecular crystals.',
   // Google uses `image` when deciding what to show alongside a person result.
   ...(PROFILE.portrait ? { image: `${SITE_URL}${PROFILE.portrait}` } : {}),
   affiliation: [
     {
       '@type': 'Organization',
-      name: 'New York University, Department of Chemistry',
-      url: 'https://as.nyu.edu/chemistry.html',
+      name: 'New York University, Tandon School of Engineering, Department of Chemical and Biomolecular Engineering',
     },
   ],
   alumniOf: [

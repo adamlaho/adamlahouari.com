@@ -87,13 +87,13 @@ export default async function SoftwareMolCrystPage() {
                 Browse the models
               </a>
               <a
-                href="https://arxiv.org/abs/2604.13897"
+                href="https://doi.org/10.1021/acs.jctc.6c00735"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-bg-elev border border-border rounded-[var(--radius-md)] hover:bg-border/30 transition-colors text-sm font-medium"
               >
                 <FileText className="w-4 h-4" />
-                Read the preprint
+                Read the paper
               </a>
             </div>
           </div>
@@ -322,7 +322,7 @@ forces = atoms.get_forces()`}
             </a>
 
             <a
-              href="https://arxiv.org/abs/2604.13897"
+              href="https://doi.org/10.1021/acs.jctc.6c00735"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-4 p-4 bg-bg border border-border rounded-[var(--radius-lg)] hover:border-accent/50 transition-colors group"
@@ -330,9 +330,9 @@ forces = atoms.get_forces()`}
               <FileText className="w-6 h-6 text-accent flex-shrink-0 mt-1" />
               <div>
                 <h3 className="font-semibold mb-1 group-hover:text-accent transition-colors">
-                  Preprint
+                  Paper
                 </h3>
-                <p className="text-sm text-fg-muted">arXiv:2604.13897 (2026)</p>
+                <p className="text-sm text-fg-muted">J. Chem. Theory Comput. 2026, 22, 8783–8796</p>
               </div>
             </a>
           </div>

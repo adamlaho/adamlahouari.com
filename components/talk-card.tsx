@@ -14,6 +14,7 @@ export interface Talk {
   paperUrl?: string;
   doiUrl?: string;
   year: number;
+  award?: string;
 }
 
 interface TalkCardProps {
@@ -69,6 +70,11 @@ export function TalkCard({ talk }: TalkCardProps) {
               {talk.type}
             </span>
             <h3 className="font-semibold text-lg">{talk.event}</h3>
+            {talk.award && (
+              <span className="px-3 py-1 rounded-[var(--radius-full)] text-xs font-medium border bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20">
+                {talk.award}
+              </span>
+            )}
           </div>
 
           <p className="text-sm text-fg-muted">

@@ -57,26 +57,29 @@ export const PUBLICATIONS: PublicationRecord[] = [
       'Rogal, J.',
       'Tuckerman, M. E.',
     ],
-    venue: 'arXiv:2604.13897, 2026.',
-    venueShort: 'arXiv',
+    venue: 'Journal of Chemical Theory and Computation 2026, 22 (17), 8783–8796.',
+    venueShort: 'JCTC',
     year: 2026,
-    date: '2026-04-15',
-    venueColor: 'muted',
-    type: 'preprint',
+    // Issue date not recorded here; month-level precision is enough for sorting.
+    date: '2026-09',
+    venueColor: 'accent',
+    type: 'journal',
     tags: ['MLIP', 'MACE', 'Molecular crystals', 'Dataset'],
     arxivUrl: 'https://arxiv.org/abs/2604.13897',
-    doiUrl: 'https://doi.org/10.48550/arXiv.2604.13897',
+    doiUrl: 'https://doi.org/10.1021/acs.jctc.6c00735',
     pdfUrl: 'https://arxiv.org/pdf/2604.13897',
     scholarTitle:
       'MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals',
-    bibtex: `@misc{lahouari2026molcryst,
-  title        = {MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals},
-  author       = {Lahouari, Adam and Ai, Shen and Han, Jihye and Hoffstadt, Jillian and Hoellmer, Philipp and Infante, Charlotte and Jain, Pulkita and Kadam, Sangram and Martirossyan, Maya M. and McCune, Amara and Newton, Hypatia and Paul, Shlok J. and Pena, Willmor and Raghoonanan, Jonathan and Sahu, Sumon and Tan, Oliver and Vergara, Andrea and Rogal, Jutta and Tuckerman, Mark E.},
-  year         = {2026},
-  eprint       = {2604.13897},
-  archivePrefix= {arXiv},
-  primaryClass = {cond-mat.mtrl-sci},
-  doi          = {10.48550/arXiv.2604.13897}
+    bibtex: `@article{lahouari2026molcryst,
+  title   = {MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals},
+  author  = {Lahouari, Adam and Ai, Shen and Han, Jihye and Hoffstadt, Jillian and Hoellmer, Philipp and Infante, Charlotte and Jain, Pulkita and Kadam, Sangram and Martirossyan, Maya M. and McCune, Amara and Newton, Hypatia and Paul, Shlok J. and Pena, Willmor and Raghoonanan, Jonathan and Sahu, Sumon and Tan, Oliver and Vergara, Andrea and Rogal, Jutta and Tuckerman, Mark E.},
+  journal = {Journal of Chemical Theory and Computation},
+  volume  = {22},
+  number  = {17},
+  pages   = {8783--8796},
+  year    = {2026},
+  publisher = {American Chemical Society},
+  doi     = {10.1021/acs.jctc.6c00735}
 }`,
   },
   {
@@ -160,6 +163,99 @@ export const PUBLICATIONS: PublicationRecord[] = [
   year   = {2024}
 }`,
   },
+  {
+    id: 'acridine-2026',
+    title:
+      'The Acridine Polymorph Landscape: Characterization and Selective Control by Additives',
+    authors: [
+      'Lahouari, A.',
+      'Zhou, H.',
+      'Galanakis, N.',
+      'Kilgour, M.',
+      'Kuroshima, D.',
+      'Han, J.',
+      'Kahr, B.',
+      'Tuckerman, M. E.',
+      'Shtukenberg, A. G.',
+      'Rogal, J.',
+    ],
+    venue: 'arXiv:2610.37597, 2026. Under revision at Crystal Growth & Design.',
+    venueShort: 'arXiv',
+    year: 2026,
+    date: '2026-10',
+    venueColor: 'muted',
+    type: 'preprint',
+    tags: ['Polymorphs', 'Free energy', 'REG-TI', 'Additives', 'MACE'],
+    arxivUrl: 'https://arxiv.org/abs/2610.37597',
+    doiUrl: 'https://doi.org/10.48550/arXiv.2610.37597',
+    pdfUrl: 'https://arxiv.org/pdf/2610.37597',
+    scholarTitle:
+      'The Acridine Polymorph Landscape: Characterization and Selective Control by Additives',
+    bibtex: `@misc{lahouari2026acridine,
+  title        = {The Acridine Polymorph Landscape: Characterization and Selective Control by Additives},
+  author       = {Lahouari, Adam and Zhou, Hengyu and Galanakis, Nikolaos and Kilgour, Michael and Kuroshima, Daisuke and Han, Jihye and Kahr, Bart and Tuckerman, Mark E. and Shtukenberg, Alexander G. and Rogal, Jutta},
+  year         = {2026},
+  eprint       = {2610.37597},
+  archivePrefix= {arXiv},
+  primaryClass = {cond-mat.mtrl-sci},
+  doi          = {10.48550/arXiv.2610.37597},
+  note         = {Under revision at Crystal Growth \& Design}
+}`,
+  },
+  {
+    id: 'gold-mlip-inprep',
+    title: 'Interatomic Machine Learning Potential for Gold Clusters and Nanoparticles Simulations',
+    authors: ['Lahouari, A.', 'Plé, T.', 'Richardi, J.', 'Piquemal, J.-P.'],
+    venue: 'In preparation.',
+    venueShort: 'In prep.',
+    year: 2026,
+    date: '2026',
+    venueColor: 'muted',
+    type: 'in-prep',
+    tags: ['MLIP', 'FeNNol', 'Nanoparticles'],
+    bibtex: '',
+  },
+  {
+    id: 'regti-inprep',
+    title:
+      'Three-Step Regularized Thermodynamic Integration for the Polymorphs of Flexible Molecular Crystals with Fine-Tuned Machine-Learned Potentials',
+    authors: ['Lahouari, A.', 'Correa, G.', 'Han, J.', 'Rogal, J.', 'Tuckerman, M. E.'],
+    venue: 'In preparation.',
+    venueShort: 'In prep.',
+    year: 2026,
+    date: '2026',
+    venueColor: 'muted',
+    type: 'in-prep',
+    tags: ['Free energy', 'REG-TI', 'Molecular crystals'],
+    bibtex: '',
+  },
+  {
+    id: 'cohbe-inprep',
+    title: 'Dual Grotthuss Pathways and High Ionic Conductivity in Imidazole–Formic Acid Mixtures',
+    authors: ['Correa, G. B.', 'Muñoz, M.', 'Lahouari, A.', 'Chen, M. S.', 'Gurkan, B.', 'Tuckerman, M. E.'],
+    venue: 'In preparation.',
+    venueShort: 'In prep.',
+    year: 2026,
+    date: '2026',
+    venueColor: 'muted',
+    type: 'in-prep',
+    tags: ['Proton transfer', 'PIMD', 'Electrolytes'],
+    bibtex: '',
+  },
+  {
+    id: 'hadress-inprep',
+    title:
+      'Hamiltonian Adaptive Resolution Simulations with Fine-Tuned Machine-Learned Potentials for Combustion',
+    authors: ['Lahouari, A.', 'Rauscher, P. M.'],
+    venue: 'In preparation.',
+    venueShort: 'In prep.',
+    year: 2026,
+    date: '2026',
+    venueColor: 'muted',
+    type: 'in-prep',
+    tags: ['H-AdResS', 'Reactive MLIP', 'Combustion'],
+    bibtex: '',
+  },
 ];
 
 /** Newest first. */
@@ -167,8 +263,13 @@ export const PUBLICATIONS_BY_DATE = [...PUBLICATIONS].sort((a, b) =>
   b.date.localeCompare(a.date),
 );
 
-/** Everything except the thesis — what "publications" normally means on a CV. */
-export const PAPERS = PUBLICATIONS_BY_DATE.filter((p) => p.type !== 'thesis');
+/** Everything except the thesis and work in preparation — what "publications" normally means on a CV. */
+export const PAPERS = PUBLICATIONS_BY_DATE.filter(
+  (p) => p.type !== 'thesis' && p.type !== 'in-prep',
+);
+
+/** Manuscripts in preparation, listed separately on the CV. */
+export const IN_PREP = PUBLICATIONS_BY_DATE.filter((p) => p.type === 'in-prep');
 
 export const PEER_REVIEWED = PAPERS.filter((p) => p.type === 'journal');
 
@@ -184,5 +285,7 @@ export function shortLink(url: string): string {
 }
 
 export function allBibtex(): string {
-  return PUBLICATIONS_BY_DATE.map((p) => p.bibtex).join('\n\n');
+  return PUBLICATIONS_BY_DATE.filter((p) => p.bibtex)
+    .map((p) => p.bibtex)
+    .join('\n\n');
 }

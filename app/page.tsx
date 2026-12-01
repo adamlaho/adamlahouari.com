@@ -8,17 +8,17 @@ import { ScholarStats } from '@/components/scholar-stats';
 import { Portrait } from '@/components/portrait';
 import { getSoftwareProjects } from '@/lib/software';
 import { PAPERS, formatAuthors } from '@/lib/publications';
-import { LINKS } from '@/lib/site';
+import { LINKS, PROFILE } from '@/lib/site';
 import { Mail, Github, Linkedin, ExternalLink, FileText } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Adam Lahouari — Research Portfolio',
   description:
-    'Postdoctoral researcher at NYU Chemistry (Tuckerman Group) developing machine-learned interatomic potentials for molecular crystals and metallic nanoparticles.',
+    'Postdoctoral associate at NYU Tandon (Rauscher Group) developing reactive machine-learned interatomic potentials and free energy methods for surfaces, interfaces and molecular crystals.',
   openGraph: {
     title: 'Adam Lahouari — Research Portfolio',
     description:
-      'Postdoctoral researcher at NYU Chemistry (Tuckerman Group) developing machine-learned interatomic potentials for molecular crystals and metallic nanoparticles.',
+      'Postdoctoral associate at NYU Tandon (Rauscher Group) developing reactive machine-learned interatomic potentials and free energy methods for surfaces, interfaces and molecular crystals.',
     type: 'website',
   },
 };
@@ -43,12 +43,12 @@ async function HomePage() {
                   Adam Lahouari
                 </h1>
                 <p className="text-lg text-fg-muted">
-                  Postdoctoral Researcher · NYU Chemistry · Tuckerman Group
+                  {PROFILE.tagline}
                 </p>
               </div>
 
               <p className="text-lg max-w-2xl font-serif-display">
-                I build machine-learned interatomic potentials for molecular crystals, and automate the workflow that produces them. My work spans LLM-assisted pipeline development, polymorph prediction, and reactive force fields for metallic nanoparticles.
+                I build machine-learned interatomic potentials for reactive chemistry, and automate the workflow that produces them. My work spans reactive potentials for surfaces and interfaces, free energies of molecular crystals, LLM-assisted pipelines, and reactive force fields for metallic nanoparticles.
               </p>
 
               <div className="flex flex-wrap gap-3">
@@ -122,10 +122,10 @@ async function HomePage() {
               </a>
               <div className="flex flex-wrap gap-2">
                 <span className="px-3 py-1.5 bg-bg-elev border border-border rounded-[var(--radius-md)] text-sm">
-                  NYU Chemistry
+                  NYU Tandon
                 </span>
                 <span className="px-3 py-1.5 bg-bg-elev border border-border rounded-[var(--radius-md)] text-sm">
-                  Tuckerman Group
+                  Rauscher Group
                 </span>
                 <span className="px-3 py-1.5 bg-bg-elev border border-border rounded-[var(--radius-md)] text-sm">
                   MACE · MLIPs

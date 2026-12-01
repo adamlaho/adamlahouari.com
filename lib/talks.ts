@@ -21,12 +21,25 @@ export interface TalkRecord {
   title: string;
   paperUrl?: string;
   doiUrl?: string;
+  /** Prize received for this presentation, shown as a badge. */
+  award?: string;
 }
 
 export const TALKS: TalkRecord[] = [
   {
+    id: 'chemai-amsterdam-2026',
+    date: '2026-11',
+    year: 2026,
+    type: 'Poster',
+    event: 'ChemAI Amsterdam',
+    venue: 'ChemAI',
+    location: 'Amsterdam, Netherlands',
+    title:
+      'Hamiltonian Adaptive Resolution Simulations with Fine-Tuned Machine-Learned Potentials for Combustion',
+  },
+  {
     id: 'chemai-nyc-2026',
-    date: '2026',
+    date: '2026-06',
     year: 2026,
     type: 'Invited',
     event: 'ChemAI NYC',
@@ -38,36 +51,37 @@ export const TALKS: TalkRecord[] = [
   },
   {
     id: 'tinker-2026',
-    date: '2026',
+    date: '2026-05',
     year: 2026,
     type: 'Invited',
     event: 'Tinker User Meeting',
     venue: 'Tinker User Meeting',
-    location: 'France',
+    location: 'Paris, France',
     title:
       'AMLP: A Large Language Model-Based Pipeline for Machine Learning Potential Development',
     paperUrl: '/publications/lahouari-amlp-2025',
   },
   {
     id: 'qscp-acridine-2025',
-    date: '2025',
+    date: '2025-07',
     year: 2025,
-    type: 'Contributed',
+    type: 'Poster',
     event: 'QSCP-XXVII',
     venue: 'Quantum Systems in Chemistry, Physics and Biology',
-    location: 'Europe',
+    location: 'Paris, France',
+    award: 'Best Poster Award',
     title:
       'Automated Machine Learning Potential Generation Using Language Models: A Case Study on Acridine Polymorphs',
     paperUrl: '/publications/lahouari-amlp-2025',
   },
   {
     id: 'qscp-reaxff-2025',
-    date: '2025',
+    date: '2025-07',
     year: 2025,
     type: 'Contributed',
     event: 'QSCP-XXVII',
     venue: 'Quantum Systems in Chemistry, Physics and Biology',
-    location: 'Europe',
+    location: 'Paris, France',
     title: 'Reactive Force Fields for Nanoparticle Simulations',
   },
   {

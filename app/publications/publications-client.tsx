@@ -118,12 +118,14 @@ export function PublicationsPage({ citations }: PublicationsPageProps) {
   const peerReviewed = publications.filter((p) => p.type === 'journal').length;
   const preprints = publications.filter((p) => p.type === 'preprint').length;
   const theses = publications.filter((p) => p.type === 'thesis').length;
+  const inPrep = publications.filter((p) => p.type === 'in-prep').length;
 
   const kicker = [
     `${publications.length} entries`,
     `${peerReviewed} peer-reviewed`,
     preprints > 0 ? `${preprints} preprint${preprints === 1 ? '' : 's'}` : null,
     theses > 0 ? `${theses} thesis` : null,
+    inPrep > 0 ? `${inPrep} in preparation` : null,
   ]
     .filter(Boolean)
     .join(' · ');
