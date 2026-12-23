@@ -41,7 +41,7 @@ export function CodeBlock({ code, language, filename }: CodeBlockProps) {
   };
 
   return (
-    <div className="my-8 bg-bg-elev border border-border rounded-[var(--radius-lg)] overflow-hidden">
+    <div className="bg-bg-elev border border-border rounded-[var(--radius-lg)] overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-border/30">
         <span className="text-xs font-mono text-fg-muted">{filename ?? language}</span>
         <button
@@ -72,6 +72,7 @@ export function CodeBlock({ code, language, filename }: CodeBlockProps) {
           background: 'transparent',
           fontSize: '0.875rem',
         }}
+        codeTagProps={{ style: { background: 'transparent', fontFamily: 'var(--font-mono)' } }}
         wrapLongLines
       >
         {code}

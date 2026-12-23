@@ -46,10 +46,10 @@ export interface ScholarMetrics {
  * occasionally so a long outage still shows something close to the truth.
  */
 const SNAPSHOT: Omit<ScholarMetrics, 'source' | 'fetchedAt'> = {
-  citations: 18,
-  hIndex: 2,
+  citations: 27,
+  hIndex: 3,
   i10Index: 1,
-  worksIndexed: 14,
+  worksIndexed: 16,
   articles: [],
 };
 

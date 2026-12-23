@@ -31,7 +31,10 @@ export const PROFILE = {
   name: 'Adam Lahouari',
   fullName: 'Adam Lahouari, Ph.D.',
   jobTitle: 'Postdoctoral Associate',
-  tagline: 'Postdoctoral Associate · NYU Tandon · Rauscher Group',
+  tagline: 'Postdoctoral associate, Rauscher group, NYU Tandon',
+  /** Used for search results and link previews. */
+  description:
+    'Adam Lahouari builds machine-learned interatomic potentials for reactive chemistry and molecular crystals. Postdoctoral associate in the Rauscher group, NYU Tandon.',
   location: 'New York, NY',
   email: 'lahouari.adam@gmail.com',
 
@@ -63,18 +66,3 @@ export const LINKS = {
   email: `mailto:${PROFILE.email}`,
   groupPage: 'https://wp.nyu.edu/tuckerman_group/current/dr-adam-lahouari/',
 } as const;
-
-export const AFFILIATIONS = [
-  {
-    name: 'NYU Tandon',
-    detail: 'Rauscher Research Group',
-    blurb: 'Reactive machine-learned potentials and adaptive resolution simulations',
-    long: 'New York University, Tandon School of Engineering, Department of Chemical and Biomolecular Engineering',
-  },
-  {
-    name: 'NYU Chemistry',
-    detail: 'Tuckerman Research Group (2024–2026)',
-    blurb: 'Computational chemistry and molecular dynamics',
-    long: 'New York University, Department of Chemistry',
-  },
-] as const;

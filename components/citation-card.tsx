@@ -33,7 +33,7 @@ export function CitationCard({ acs, apa, chicago, bibtex, ris }: CitationCardPro
   };
 
   return (
-    <div className="my-8 bg-bg-elev border border-border rounded-[var(--radius-lg)] overflow-hidden">
+    <div className="bg-bg-elev border border-border rounded-[var(--radius-lg)] overflow-hidden">
       <div className="border-b border-border">
         <div className="flex items-center flex-wrap">
           {(['acs', 'apa', ...(chicago ? ['chicago' as const] : []), 'bibtex', ...(ris ? ['ris' as const] : [])] as const).map((tab) => (

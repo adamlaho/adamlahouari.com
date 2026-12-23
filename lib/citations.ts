@@ -1,4 +1,4 @@
-import { PUBLICATIONS } from './publications';
+import type { PublicationRecord } from './publications';
 
 export interface CitationFormats {
   acs: string;
@@ -8,79 +8,82 @@ export interface CitationFormats {
   ris: string;
 }
 
-/**
- * Pre-formatted citation strings, keyed by publication id. Kept next to the
- * publication data so every page that offers "cite this" shows the same text.
- */
-const FORMATS: Record<string, Omit<CitationFormats, 'bibtex'>> = {
-  'amlp-2025': {
-    acs: 'Lahouari, A.; Rogal, J.; Tuckerman, M. E. Automated Machine Learning Pipeline: Large Language Models-Assisted Automated Data Set Generation for Training Machine-Learned Interatomic Potentials. J. Chem. Theory Comput. 2025, 22 (1), 305–317. DOI: 10.1021/acs.jctc.5c01610',
-    apa: 'Lahouari, A., Rogal, J., & Tuckerman, M. E. (2025). Automated machine learning pipeline: Large language models-assisted automated data set generation for training machine-learned interatomic potentials. Journal of Chemical Theory and Computation, 22(1), 305–317. https://doi.org/10.1021/acs.jctc.5c01610',
-    chicago:
-      'Lahouari, Adam, Jutta Rogal, and Mark E. Tuckerman. 2025. “Automated Machine Learning Pipeline: Large Language Models-Assisted Automated Data Set Generation for Training Machine-Learned Interatomic Potentials.” Journal of Chemical Theory and Computation 22 (1): 305–17. https://doi.org/10.1021/acs.jctc.5c01610.',
-    ris: `TY  - JOUR
-TI  - Automated Machine Learning Pipeline: Large Language Models-Assisted Automated Data Set Generation for Training Machine-Learned Interatomic Potentials
-AU  - Lahouari, Adam
-AU  - Rogal, Jutta
-AU  - Tuckerman, Mark E.
-T2  - Journal of Chemical Theory and Computation
-DA  - 2025/12/26
-PY  - 2025
-VL  - 22
-IS  - 1
-SP  - 305
-EP  - 317
-PB  - American Chemical Society
-DO  - 10.1021/acs.jctc.5c01610
-ER  -`,
-  },
-  'molcryst-2026': {
-    acs: 'Lahouari, A.; Ai, S.; Han, J.; Hoffstadt, J.; Hoellmer, P.; Infante, C.; et al. MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals. J. Chem. Theory Comput. 2026, 22 (17), 8783–8796. DOI: 10.1021/acs.jctc.6c00735',
-    apa: 'Lahouari, A., Ai, S., Han, J., Hoffstadt, J., Hoellmer, P., Infante, C., … Tuckerman, M. E. (2026). MolCryst-MLIPs: A machine-learned interatomic potentials database for molecular crystals. Journal of Chemical Theory and Computation, 22(17), 8783–8796. https://doi.org/10.1021/acs.jctc.6c00735',
-    chicago:
-      'Lahouari, Adam, Shen Ai, Jihye Han, Jillian Hoffstadt, Philipp Hoellmer, Charlotte Infante, et al. 2026. “MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals.” Journal of Chemical Theory and Computation 22 (17): 8783–8796. https://doi.org/10.1021/acs.jctc.6c00735.',
-    ris: `TY  - JOUR
-TI  - MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals
-AU  - Lahouari, Adam
-AU  - Rogal, Jutta
-AU  - Tuckerman, Mark E.
-PY  - 2026
-JO  - Journal of Chemical Theory and Computation
-VL  - 22
-IS  - 17
-SP  - 8783
-EP  - 8796
-PB  - American Chemical Society
-DO  - 10.1021/acs.jctc.6c00735
-ER  -`,
-  },
-  'reaxff-sam-2024': {
-    acs: 'Lahouari, A.; Piquemal, J.-P.; Richardi, J. ReaxFF Simulations of Self-Assembled Monolayers on Silver Surfaces and Nanocrystals. J. Phys. Chem. C 2024, 128 (3), 1193–1201. DOI: 10.1021/acs.jpcc.3c07098',
-    apa: 'Lahouari, A., Piquemal, J.-P., & Richardi, J. (2024). ReaxFF simulations of self-assembled monolayers on silver surfaces and nanocrystals. The Journal of Physical Chemistry C, 128(3), 1193–1201. https://doi.org/10.1021/acs.jpcc.3c07098',
-    chicago:
-      'Lahouari, Adam, Jean-Philip Piquemal, and Johannes Richardi. 2024. “ReaxFF Simulations of Self-Assembled Monolayers on Silver Surfaces and Nanocrystals.” The Journal of Physical Chemistry C 128 (3): 1193–1201. https://doi.org/10.1021/acs.jpcc.3c07098.',
-    ris: `TY  - JOUR
-TI  - ReaxFF Simulations of Self-Assembled Monolayers on Silver Surfaces and Nanocrystals
-AU  - Lahouari, Adam
-AU  - Piquemal, Jean-Philip
-AU  - Richardi, Johannes
-T2  - The Journal of Physical Chemistry C
-PY  - 2024
-VL  - 128
-IS  - 3
-SP  - 1193
-EP  - 1201
-PB  - American Chemical Society
-DO  - 10.1021/acs.jpcc.3c07098
-ER  -`,
-  },
-};
+interface Name { last: string; first: string }
 
-export function citationsFor(id: string): CitationFormats {
-  const formats = FORMATS[id];
-  const pub = PUBLICATIONS.find((p) => p.id === id);
-  if (!formats || !pub) {
-    throw new Error(`No citation formats registered for publication "${id}"`);
-  }
-  return { ...formats, bibtex: pub.bibtex };
+/** The BibTeX entry carries the full author names, so every style is built from it. */
+export function fullAuthors(pub: PublicationRecord): Name[] {
+  const field = pub.bibtex.match(/author\s*=\s*\{([^}]*)\}/)?.[1] ?? '';
+  return field.split(' and ').filter(Boolean).map((n) => {
+    const [last, first = ''] = n.split(',').map((x) => x.trim());
+    return { last, first };
+  });
+}
+
+/** "Jean-Philip" gives "J.-P.", "Mark E." gives "M. E." */
+const initials = (first: string) =>
+  first.split(' ').map((w) => w.split('-').map((p) => `${p[0]}.`).join('-')).join(' ');
+
+const doiOf = (pub: PublicationRecord) => pub.doiUrl?.replace('https://doi.org/', '');
+
+export function citationsFor(pub: PublicationRecord): CitationFormats {
+  const names = fullAuthors(pub);
+  const j = pub.journal;
+  const doi = doiOf(pub);
+  const url = pub.doiUrl ?? '';
+  const arxiv = pub.arxivUrl?.split('/').pop();
+  const thesis = pub.type === 'thesis';
+
+  const short = names.map((n) => `${n.last}, ${initials(n.first)}`);
+  const acsNames = short.length > 10 ? `${short.slice(0, 10).join('; ')}; et al.` : short.join('; ');
+  const apaNames =
+    short.length > 20
+      ? `${short.slice(0, 19).join(', ')}, … ${short[short.length - 1]}`
+      : short.length > 1
+        ? `${short.slice(0, -1).join(', ')}, & ${short[short.length - 1]}`
+        : short[0];
+  const natural = names.map((n, i) => (i ? `${n.first} ${n.last}` : `${n.last}, ${n.first}`));
+  const chicagoNames =
+    natural.length > 10
+      ? `${natural.slice(0, 7).join(', ')}, et al`
+      : natural.length > 1
+        ? `${natural.slice(0, -1).join(', ')}, and ${natural[natural.length - 1]}`
+        : natural[0];
+  const stop = (s: string) => (s.endsWith('.') ? s : `${s}.`);
+
+  const acsVenue = j
+    ? `${j.abbrev} ${pub.year}, ${j.volume} (${j.issue}), ${j.first}–${j.last}. DOI: ${doi}`
+    : thesis
+      ? `Ph.D. Thesis, Sorbonne Université, Paris, ${pub.year}. ${url}`
+      : `arXiv 2026, arXiv:${arxiv}. DOI: ${doi}`;
+  const longVenue = j
+    ? `${j.name}, ${j.volume}(${j.issue}), ${j.first}–${j.last}. ${url}`
+    : thesis
+      ? `[Doctoral dissertation, Sorbonne Université]. ${url}`
+      : `arXiv. ${url}`;
+  const chicagoVenue = j
+    ? `${j.name} ${j.volume} (${j.issue}): ${j.first}–${j.last}. ${url}.`
+    : thesis
+      ? `PhD diss., Sorbonne Université. ${url}.`
+      : `arXiv:${arxiv}. ${url}.`;
+
+  const ris = [
+    `TY  - ${thesis ? 'THES' : j ? 'JOUR' : 'UNPB'}`,
+    `TI  - ${pub.title}`,
+    ...names.map((n) => `AU  - ${n.last}, ${n.first}`),
+    `PY  - ${pub.year}`,
+    ...(j
+      ? [`T2  - ${j.name}`, `VL  - ${j.volume}`, `IS  - ${j.issue}`, `SP  - ${j.first}`, `EP  - ${j.last}`]
+      : [`PB  - ${thesis ? 'Sorbonne Université' : 'arXiv'}`]),
+    ...(doi && !thesis ? [`DO  - ${doi}`] : []),
+    `UR  - ${url}`,
+    'ER  -',
+  ].join('\n');
+
+  return {
+    acs: `${stop(acsNames)} ${pub.title}. ${acsVenue}`,
+    apa: `${apaNames} (${pub.year}). ${pub.title}. ${longVenue}`,
+    chicago: `${stop(chicagoNames)} ${pub.year}. “${pub.title}.” ${chicagoVenue}`,
+    bibtex: pub.bibtex,
+    ris,
+  };
 }

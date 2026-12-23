@@ -29,11 +29,22 @@ export interface PublicationRecord {
   /** Title as it appears on Google Scholar, for citation-count matching. */
   scholarTitle?: string;
   bibtex: string;
+  /** Plain-language account for the paper's own page. */
+  summary?: string[];
+  /** Structured journal data for citation tags and generated references. */
+  journal?: { name: string; abbrev: string; volume: string; issue: string; first: string; last: string };
 }
 
 export const PUBLICATIONS: PublicationRecord[] = [
   {
     id: 'molcryst-2026',
+    slug: 'molcryst-mlips-2026',
+    summary: [
+      'Two crystal forms of one molecule often differ by only a few kJ/mol. General-purpose potentials are not accurate enough to order them, so this paper fine-tunes the MACE-MH-1 foundation model separately for nine small organic crystals and releases the models as an open database.',
+      'The reference data are PBE-D4 calculations on 65 crystal structures: full cell relaxations and ab initio molecular dynamics at several temperatures.',
+      'Averaged over the nine systems, the fine-tuned models reproduce DFT relative lattice energies to 0.98 kJ/mol. They place the most stable form within 2 kJ/mol of the DFT minimum for all nine compounds; the best foundation model tested does so for six.',
+    ],
+    journal: { name: 'Journal of Chemical Theory and Computation', abbrev: 'J. Chem. Theory Comput.', volume: '22', issue: '17', first: '8783', last: '8796' },
     title:
       'MolCryst-MLIPs: A Machine-Learned Interatomic Potentials Database for Molecular Crystals',
     authors: [
@@ -85,6 +96,12 @@ export const PUBLICATIONS: PublicationRecord[] = [
   {
     id: 'amlp-2025',
     slug: 'lahouari-amlp-2025',
+    summary: [
+      'Training a potential involves a long chain of steps: choose a quantum code, write its inputs, run it, convert the outputs, train, and test. AMLP joins them in one pipeline, with language-model agents helping on the steps that usually need expert judgement.',
+      'It is tested on the polymorphs of acridine. Fine-tuning a foundation model gives mean absolute errors of about 1.7 meV/atom in energy and 7.0 meV/Å in forces.',
+      'The resulting potential reproduces DFT geometries to better than 1 Å and stays stable in molecular dynamics, in both the NVE and NVT ensembles.',
+    ],
+    journal: { name: 'Journal of Chemical Theory and Computation', abbrev: 'J. Chem. Theory Comput.', volume: '22', issue: '1', first: '305', last: '317' },
     title:
       'Automated Machine Learning Pipeline: Large Language Models-Assisted Automated Data Set Generation for Training Machine-Learned Interatomic Potentials',
     authors: ['Lahouari, A.', 'Rogal, J.', 'Tuckerman, M. E.'],
@@ -116,6 +133,13 @@ export const PUBLICATIONS: PublicationRecord[] = [
   },
   {
     id: 'reaxff-sam-2024',
+    slug: 'reaxff-silver-2024',
+    summary: [
+      'Thiolate molecules form an ordered layer on silver. This paper simulates that layer with a reactive force field, so bonds between sulfur and silver can form and break, first on flat Ag(111) and then on nanocrystals of up to 10 nm.',
+      'On the flat surface the simulations give the (√7 × √7)R19.1° arrangement seen in experiment, with sulfur sitting on top of silver atoms.',
+      'On nanocrystals, only particles smaller than 4 nm rearranged their metal core on their own. The spacing between sulfur atoms was similar on facets and edges.',
+    ],
+    journal: { name: 'The Journal of Physical Chemistry C', abbrev: 'J. Phys. Chem. C', volume: '128', issue: '3', first: '1193', last: '1201' },
     title:
       'ReaxFF Simulations of Self-Assembled Monolayers on Silver Surfaces and Nanocrystals',
     authors: ['Lahouari, A.', 'Piquemal, J.-P.', 'Richardi, J.'],
@@ -133,7 +157,7 @@ export const PUBLICATIONS: PublicationRecord[] = [
       'ReaxFF Simulations of Self-Assembled Monolayers On Silver Surfaces and Nanocrystals',
     bibtex: `@article{lahouari2024reaxff,
   title   = {ReaxFF Simulations of Self-Assembled Monolayers on Silver Surfaces and Nanocrystals},
-  author  = {Lahouari, A. and Piquemal, J.-P. and Richardi, J.},
+  author  = {Lahouari, Adam and Piquemal, Jean-Philip and Richardi, Johannes},
   journal = {The Journal of Physical Chemistry C},
   volume  = {128},
   number  = {3},
@@ -145,6 +169,10 @@ export const PUBLICATIONS: PublicationRecord[] = [
   },
   {
     id: 'thesis-2024',
+    slug: 'thesis-2024',
+    summary: [
+      'My doctoral thesis on reactive force fields for silver and gold nanoparticles coated with alkylthiolates, prepared at Sorbonne Université with Jean-Philip Piquemal and Johannes Richardi and defended on 27 September 2024.',
+    ],
     title: 'Use of Reactive Force Fields for the Simulation of Metallic Nanoparticles',
     authors: ['Lahouari, A.'],
     venue: 'Ph.D. thesis, Sorbonne Université, Paris, 2024.',
@@ -165,6 +193,12 @@ export const PUBLICATIONS: PublicationRecord[] = [
   },
   {
     id: 'acridine-2026',
+    slug: 'acridine-2026',
+    summary: [
+      'Acridine is a small rigid molecule with an unusually large number of crystal forms. This paper combines crystal growth experiments, crystal structure prediction and free energy calculations to map them, and solves the previously unknown structure of Form VIII, grown from the melt.',
+      'Topological structure prediction recovers all seven known unsolvated forms with determined structures. Anharmonic free energies from a fine-tuned potential reproduce the observed order of stability and show that the landscape is shallow.',
+      'Additives in the crystal can favour one form over another. That preference follows the energy cost of substituting the additive into each crystal, and the similarity between the packing of the additive and that of acridine.',
+    ],
     title:
       'The Acridine Polymorph Landscape: Characterization and Selective Control by Additives',
     authors: [
@@ -199,7 +233,7 @@ export const PUBLICATIONS: PublicationRecord[] = [
   archivePrefix= {arXiv},
   primaryClass = {cond-mat.mtrl-sci},
   doi          = {10.48550/arXiv.2610.37597},
-  note         = {Under revision at Crystal Growth \& Design}
+  note         = {Under revision at Crystal Growth \\& Design}
 }`,
   },
   {
@@ -283,6 +317,9 @@ export function formatAuthors(authors: string[], max = 8): string {
 export function shortLink(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
+
+export const getPublication = (idOrSlug: string) =>
+  PUBLICATIONS.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
 
 export function allBibtex(): string {
   return PUBLICATIONS_BY_DATE.filter((p) => p.bibtex)

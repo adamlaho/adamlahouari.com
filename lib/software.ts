@@ -1,5 +1,20 @@
-import type { SoftwareProject } from '@/components/software-card';
 import { getRepoStats } from './github';
+
+export interface SoftwareProject {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  language: string;
+  license?: string;
+  /** "owner/name", used to pull live stars and last commit from GitHub. */
+  repo?: string;
+  stars?: number;
+  lastCommit?: string;
+  installCommand: string;
+  githubUrl: string;
+  huggingFaceUrl?: string;
+}
 
 /** Static description of each project; stars/last-commit are fetched live. */
 export const SOFTWARE_PROJECTS: SoftwareProject[] = [
@@ -8,7 +23,7 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     slug: 'amlp',
     name: 'AMLP',
     tagline:
-      'LLM-assisted pipeline for generating and analysing training data for machine-learned interatomic potentials.',
+      'A pipeline that takes structures to a trained, tested potential, with language-model agents on the steps that need judgement.',
     language: 'Python',
     license: 'MIT',
     repo: 'adamlaho/AMLP',
@@ -20,7 +35,7 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     slug: 'molcryst',
     name: 'MolCryst',
     tagline:
-      'Molecular-crystal database and fine-tuned foundation models for machine-learned interatomic potentials.',
+      'Fine-tuned MACE potentials and DFT training data for polymorphic molecular crystals.',
     language: 'Python',
     repo: 'adamlaho/MolCryst',
     installCommand: 'git clone https://github.com/adamlaho/MolCryst.git',

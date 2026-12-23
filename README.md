@@ -5,10 +5,10 @@ Next.js 15 (App Router) research portfolio.
 ## Stack
 
 - Next.js 15 / React 18 / TypeScript
-- Tailwind CSS v4 (`@theme inline` tokens in `styles/globals.css`)
-- Radix UI primitives (via the shadcn/ui component set in `components/ui/`)
-- next-themes for light/dark/system mode
-- Edge API route for the contact form, Resend-ready
+- Tailwind CSS v4 (tokens in `styles/globals.css`)
+- Fonts bundled with the site through Fontsource (Archivo, Source Serif 4, JetBrains Mono)
+- Figures drawn on canvas or SVG with no charting or 3D library
+- next-themes for light and dark, cmdk for the site search
 
 ## Local development
 
@@ -29,15 +29,20 @@ All site content is centralised so there is exactly one place to edit:
 | ---------------------- | ------------------------------------------------------------ |
 | `lib/site.ts`          | Name, email, ORCID, Scholar id, GitHub/LinkedIn — every external link |
 | `lib/publications.ts`  | Publication records with DOIs, arXiv ids and BibTeX          |
-| `lib/citations.ts`     | ACS / APA / Chicago / RIS strings per publication            |
+| `lib/citations.ts`     | Builds ACS / APA / Chicago / RIS from each record            |
+| `lib/research.ts`      | The four research topics and the papers shown on each        |
+| `lib/news.ts`          | News items on the home page                                  |
+| `lib/polymorphs.ts`    | The 65 DFT cells (Table S3) and the accuracy tables          |
 | `lib/talks.ts`         | Talks and conference presentations                           |
 | `lib/software.ts`      | Software projects (static description; stats fetched live)   |
 | `lib/scholar.ts`       | Live Google Scholar metrics                                  |
 | `lib/github.ts`        | Live repository stats                                        |
 
 Adding a publication means adding one entry to `lib/publications.ts`; it then
-appears on the home page, `/publications`, `/research`, the CV, the sitemap
-and the downloadable `.bib` automatically.
+appears on the home page, `/publications`, the CV, the site search, the sitemap
+and the downloadable `.bib` automatically. Give it a `slug` and a `summary` and
+it also gets its own page, with citation tags for Google Scholar and a link
+preview image.
 
 ## Live Google Scholar metrics
 
@@ -91,45 +96,26 @@ number.
 
 ## Contact form
 
-`app/api/contact/route.ts` is an Edge function that validates the payload
-server-side, optionally verifies a Cloudflare Turnstile token, and sends the
-message through [Resend](https://resend.com). Without `RESEND_API_KEY` and
-`CONTACT_TO_EMAIL` it logs the submission and returns success, so local
-development needs no configuration.
+`app/api/contact/route.ts` checks the message and sends it through
+[Resend](https://resend.com). It needs `RESEND_API_KEY` and `CONTACT_TO_EMAIL`.
+Without them it answers with an error, and the form offers to open the message
+in the visitor's own mail app, so nothing is lost silently.
 
-Note: the form does not yet render a Turnstile widget, so leave
-`TURNSTILE_SECRET_KEY` unset until one is added — otherwise every submission
-fails verification.
+Leave `TURNSTILE_SECRET_KEY` unset: the form has no Turnstile widget, only a
+hidden field that catches simple bots.
 
-## Structure
+## Figures
 
-```
-app/
-  layout.tsx                      Root layout — Nav, Footer, ThemeProvider, JSON-LD
-  page.tsx                        Home (ISR: live Scholar + GitHub data)
-  about/ research/ software/ talks/ cv/ contact/
-  publications/
-    page.tsx                      Server wrapper — resolves live citation counts
-    publications-client.tsx       Filters, search, URL sync
-    lahouari-amlp-2026/page.tsx
-  publications.bib/route.ts       Full BibTeX download
-  api/scholar/route.ts            Live Scholar metrics as JSON
-  api/contact/route.ts            Contact form handler (Edge)
-  sitemap.ts  robots.ts
-components/
-  *.tsx                           Site components (Nav, Footer, cards, …)
-  ui/                             shadcn/ui primitives (Radix-based)
-lib/                              Content + data fetching (see table above)
-styles/globals.css                Design tokens, Tailwind v4 theme, print styles
-```
+| Figure | File | What it shows |
+| --- | --- | --- |
+| Polymorph map | `components/polymorph-atlas.tsx` | Published PBE-D4 cells and energies |
+| Model comparison | `components/benchmark-figure.tsx` | Table 3 of MolCryst-MLIPs |
+| Thermodynamic integration | `components/ti-figure.tsx` | Harmonic case, exact |
+| Silver nanocrystal | `components/nanocrystal-figure.tsx` | Ideal fcc geometry, computed live |
+| Adaptive resolution | `components/hadress-figure.tsx` | Drawing of the method, labelled as such |
+| AMLP stages | `components/pipeline-figure.tsx` | The six steps of the pipeline |
 
 ## Known gaps
 
-- No portrait image — `/` and `/about` show a placeholder block.
-- No OG image; pages fall back to the static metadata title/description for
-  link previews.
-- Figures on `/research/amlp` and `/software/*` are styled placeholders, not
-  real plots.
-- `/cv` "Print / Save as PDF" uses the browser print dialog; there is no
-  pre-rendered PDF.
+- `/cv` uses the browser print dialog; there is no pre-rendered PDF.
 - The contact form has no rate limiting.

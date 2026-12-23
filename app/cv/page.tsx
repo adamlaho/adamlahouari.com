@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
-import { Container } from '@/components/container';
+import { Container } from '@/components/ui';
 import { Mail, MapPin } from 'lucide-react';
 import { PrintButton } from '@/components/print-button';
 import { PUBLICATIONS_BY_DATE, IN_PREP, formatAuthors, shortLink } from '@/lib/publications';
 import { TALKS_BY_DATE } from '@/lib/talks';
+import { SOFTWARE_PROJECTS } from '@/lib/software';
 import { LINKS, PROFILE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'CV',
+  alternates: { canonical: '/cv' },
   description:
     'Curriculum vitae of Adam Lahouari, postdoctoral associate at NYU Tandon (Rauscher Group).',
 };
@@ -27,11 +29,12 @@ function formatPartialDate(date: string): string {
 
 function CVPage() {
   return (
-    <main id="main-content" className="flex-1 pt-16 cv-page">
-      <Container className="py-12">
+    <div className="cv-page">
+      <Container className="py-12 md:py-20">
+        <div className="max-w-[52rem]">
         {/* Header */}
         <header className="mb-12 pb-8 border-b border-border print:border-black">
-          <h1 className="text-5xl font-semibold mb-6">
+          <h1 className="text-3xl md:text-4xl mb-6">
             Adam Lahouari, Ph.D.
           </h1>
 
@@ -89,12 +92,12 @@ function CVPage() {
 
         {/* Education */}
         <section className="mb-10 print:break-inside-avoid">
-          <h2 className="text-2xl font-semibold mb-4 pb-2 border-b border-border print:border-black">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
             Education
           </h2>
           <div className="space-y-4">
             <div>
-              <div className="flex justify-between items-baseline mb-1">
+              <div className="flex justify-between items-baseline gap-4 mb-1">
                 <h3 className="font-semibold">Ph.D. in Theoretical Chemistry</h3>
                 <span className="text-sm text-fg-muted print:text-black">2021 – 2024</span>
               </div>
@@ -116,14 +119,14 @@ function CVPage() {
               </p>
             </div>
             <div>
-              <div className="flex justify-between items-baseline mb-1">
+              <div className="flex justify-between items-baseline gap-4 mb-1">
                 <h3 className="font-semibold">
                   M.Sc. in Advanced Spectroscopy in Chemistry
                 </h3>
                 <span className="text-sm text-fg-muted print:text-black">2019 – 2021</span>
               </div>
               <p className="text-fg-muted print:text-black">
-                Université de Lille, France · Jagiellonian University, Kraków, Poland
+                Université de Lille, France, and Jagiellonian University, Kraków, Poland
               </p>
             </div>
           </div>
@@ -131,12 +134,12 @@ function CVPage() {
 
         {/* Positions */}
         <section className="mb-10 print:break-inside-avoid">
-          <h2 className="text-2xl font-semibold mb-4 pb-2 border-b border-border print:border-black">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
             Positions
           </h2>
           <div className="space-y-4">
             <div>
-              <div className="flex justify-between items-baseline mb-1">
+              <div className="flex justify-between items-baseline gap-4 mb-1">
                 <h3 className="font-semibold">Postdoctoral Associate</h3>
                 <span className="text-sm text-fg-muted print:text-black">Oct 2026 – present</span>
               </div>
@@ -145,12 +148,12 @@ function CVPage() {
                 Biomolecular Engineering
               </p>
               <p className="text-sm text-fg-muted print:text-black mt-1">
-                Rauscher Research Group — reactive machine-learned potentials coupled to
+                Rauscher Research Group: reactive machine-learned potentials coupled to
                 adaptive resolution simulations (H-AdResS) for reactive interfaces.
               </p>
             </div>
             <div>
-              <div className="flex justify-between items-baseline mb-1">
+              <div className="flex justify-between items-baseline gap-4 mb-1">
                 <h3 className="font-semibold">Postdoctoral Researcher</h3>
                 <span className="text-sm text-fg-muted print:text-black">Nov 2024 – Sep 2026</span>
               </div>
@@ -158,7 +161,7 @@ function CVPage() {
                 New York University, Department of Chemistry
               </p>
               <p className="text-sm text-fg-muted print:text-black mt-1">
-                Tuckerman Research Group — machine-learned interatomic potentials for
+                Tuckerman Research Group: machine-learned interatomic potentials for
                 molecular crystals, free energy methods (REG-TI), active learning and
                 foundation-model fine-tuning.
               </p>
@@ -168,7 +171,7 @@ function CVPage() {
 
         {/* Publications */}
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 pb-2 border-b border-border print:border-black">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
             Publications
           </h2>
           <ol className="space-y-3 list-decimal list-outside pl-5">
@@ -184,7 +187,7 @@ function CVPage() {
                         href={pub.doiUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-accent hover:text-[#2550E6]"
+                        className="link"
                       >
                         {/* "Link" reads as nothing on paper; print the URL instead. */}
                         <span className="print:hidden">Link</span>
@@ -210,9 +213,24 @@ function CVPage() {
           </ul>
         </section>
 
+        {/* Software */}
+        <section className="mb-10 print:break-inside-avoid">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
+            Software &amp; Data
+          </h2>
+          <ul className="space-y-3 text-sm">
+            {SOFTWARE_PROJECTS.map((p) => (
+              <li key={p.id}>
+                <span className="font-semibold">{p.name}</span>. {p.tagline}{' '}
+                <a href={p.githubUrl} className="link cv-url">{shortLink(p.githubUrl)}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Talks */}
         <section className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 pb-2 border-b border-border print:border-black">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
             Talks &amp; Presentations
           </h2>
           <div className="space-y-3">
@@ -242,7 +260,7 @@ function CVPage() {
 
         {/* Teaching & Mentoring */}
         <section className="mb-10 print:break-inside-avoid">
-          <h2 className="text-2xl font-semibold mb-4 pb-2 border-b border-border print:border-black">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
             Teaching &amp; Mentoring
           </h2>
           <div className="space-y-3 text-sm">
@@ -276,7 +294,7 @@ function CVPage() {
 
         {/* Skills */}
         <section className="mb-10 print:break-inside-avoid">
-          <h2 className="text-2xl font-semibold mb-4 pb-2 border-b border-border print:border-black">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
             Skills
           </h2>
           <div className="space-y-3 text-sm">
@@ -301,13 +319,14 @@ function CVPage() {
 
         {/* References */}
         <section className="mb-10 print:break-inside-avoid">
-          <h2 className="text-2xl font-semibold mb-4 pb-2 border-b border-border print:border-black">
+          <h2 className="text-xl mb-4 pb-2 border-b border-border print:border-black">
             References
           </h2>
           <p className="text-sm text-fg-muted print:text-black">Available upon request.</p>
         </section>
+        </div>
       </Container>
-    </main>
+    </div>
   );
 }
 

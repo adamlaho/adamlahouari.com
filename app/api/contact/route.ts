@@ -10,6 +10,8 @@ interface ContactPayload {
   subject: string;
   message: string;
   turnstileToken?: string;
+  /** Hidden from people; only bots fill it in. */
+  website?: string;
 }
 
 function isValidPayload(body: unknown): body is ContactPayload {
@@ -60,6 +62,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing or invalid fields' }, { status: 400 });
   }
 
+  // Tell the bot it worked and drop the message.
+  if (body.website) return NextResponse.json({ ok: true });
+
   const turnstileOk = await verifyTurnstile(body.turnstileToken);
   if (!turnstileOk) {
     return NextResponse.json({ error: 'Verification failed' }, { status: 400 });
@@ -69,10 +74,11 @@ export async function POST(req: NextRequest) {
   const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL;
   const CONTACT_FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || 'onboarding@resend.dev';
 
-  // If Resend isn't configured, log and succeed so the form still works in development.
+  // Not configured: say so, instead of telling the visitor a lost message was
+  // sent. The form then offers to open it in their own mail app.
   if (!RESEND_API_KEY || !CONTACT_TO_EMAIL) {
-    console.warn('[contact] RESEND_API_KEY or CONTACT_TO_EMAIL not set; message not sent:', body);
-    return NextResponse.json({ ok: true, delivered: false });
+    console.error('[contact] RESEND_API_KEY or CONTACT_TO_EMAIL is not set; message not sent.');
+    return NextResponse.json({ error: 'Email is not configured' }, { status: 503 });
   }
 
   const escapeHtml = (s: string) =>
@@ -82,7 +88,7 @@ export async function POST(req: NextRequest) {
     <h2>New contact form submission</h2>
     <p><strong>Name:</strong> ${escapeHtml(body.name)}</p>
     <p><strong>Email:</strong> ${escapeHtml(body.email)}</p>
-    <p><strong>Affiliation:</strong> ${escapeHtml(body.affiliation || '—')}</p>
+    <p><strong>Affiliation:</strong> ${escapeHtml(body.affiliation || 'not given')}</p>
     <p><strong>Intent:</strong> ${escapeHtml(body.intent)}</p>
     <p><strong>Subject:</strong> ${escapeHtml(body.subject)}</p>
     <p><strong>Message:</strong></p>

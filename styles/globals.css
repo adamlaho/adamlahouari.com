@@ -2,128 +2,132 @@
 @source '../app/**/*.{js,ts,jsx,tsx}';
 @source '../components/**/*.{js,ts,jsx,tsx}';
 
-@import 'tw-animate-css';
+/* Fonts are bundled with the site, so nothing is fetched from Google. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/source-serif-4/index.css';
+@import '@fontsource-variable/source-serif-4/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Colour: NYU violet on white for reading, and one deep violet field for the
+ * interactive figures. Energies are coloured with the first-order interference
+ * colours seen under a polarizing microscope (see lib/crystal.ts).
+ */
 :root {
-  /* Base size */
-  --font-size: 16px;
-
-  /* Color tokens - Light mode */
-  --bg: #FBFAF7;
-  --bg-elev: #FFFFFF;
-  --fg: #111111;
-  --fg-muted: #5B5B5B;
-  --border: #E7E4DC;
-  --accent: #2E5BFF;
-  --accent-soft: #E7EDFF;
-
-  /* Theme accents (research areas) */
-  --theme-mlips: #3B82F6;
-  --theme-cryst: #8B5CF6;
-  --theme-proton: #14B8A6;
-  --theme-amlp: #F97316;
-
-  /* Spacing - 4px base */
-  --space-0: 0;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-24: 6rem;
-  --space-32: 8rem;
-
-  /* Radii */
+  --bg: #ffffff;
+  --bg-elev: #f6f3fa;
+  --fg: #1e1230;
+  --fg-muted: #62566f;
+  --border: #dfd7e8;
+  --accent: #57068c;
+  --accent-strong: #3f0467;
+  --accent-soft: #eee6f5;
+  --on-accent: #ffffff;
   --radius-0: 0;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
   --radius-full: 999px;
-
-  /* Shadow */
-  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 12px rgba(0,0,0,.06);
-
-  /* Font weights */
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-
-  /* Container widths */
-  --container-prose: 42.5rem;
-  --container-default: 68.75rem;
-  --container-wide: 80rem;
-
-  /* Focus ring */
+  --container-prose: 44rem;
+  --container-default: 76rem;
+  --container-wide: 76rem;
   --ring: var(--accent);
+
+  /* The field keeps the same colours in both themes. */
+  --field: #1d0b33;
+  --field-line: #46305f;
+  --field-fg: #f5effb;
+  --field-muted: #bcaacf;
+  --field-accent: #f5c945;
 }
 
 .dark {
-  --bg: #0B0B0C;
-  --bg-elev: #18181A;
-  --fg: #F5F4F1;
-  --fg-muted: #A1A1A8;
-  --border: #2D2D30;
-  --accent: #5B7FFF;
-  --accent-soft: #1E2B4F;
-
-  /* Desaturated theme accents for dark mode */
-  --theme-mlips: #5E9FFF;
-  --theme-cryst: #A78BFA;
-  --theme-proton: #2DD4BF;
-  --theme-amlp: #FB923C;
+  --bg: #130821;
+  --bg-elev: #1f1130;
+  --fg: #f1ecf7;
+  --fg-muted: #b5a7c5;
+  --border: #392949;
+  --accent: #cda5f3;
+  --accent-strong: #e2c8fa;
+  --accent-soft: #2e1b44;
+  --on-accent: #1d0b33;
 }
 
-/* Type scale - modular 1.25. Declared here (not in :root) so Tailwind v4
-   registers them in its font-size namespace and emits text-sm … text-5xl. */
 @theme {
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
   --text-lg: 1.25rem;
-  --text-xl: 1.5625rem;
-  --text-2xl: 1.953125rem;
-  --text-3xl: 2.44140625rem;
-  --text-4xl: 3.0517578125rem;
-  --text-5xl: 3.814697265625rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: 3rem;
+  --text-5xl: 4rem;
 }
 
 @theme inline {
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', Consolas, monospace;
   --color-bg: var(--bg);
   --color-bg-elev: var(--bg-elev);
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
-  --color-theme-mlips: var(--theme-mlips);
-  --color-theme-cryst: var(--theme-cryst);
-  --color-theme-proton: var(--theme-proton);
-  --color-theme-amlp: var(--theme-amlp);
-  --color-ring: var(--ring);
+  --color-on-accent: var(--on-accent);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-field-fg: var(--field-fg);
+  --color-field-muted: var(--field-muted);
+  --color-field-accent: var(--field-accent);
 }
 
 @layer base {
   * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-bg text-fg;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-feature-settings: 'cv11' 1, 'ss03' 1;
+    border-color: var(--border);
   }
 
   html {
-    font-size: var(--font-size);
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 620;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  h1, h2 {
+    font-stretch: 112%;
+    letter-spacing: -0.018em;
+  }
+
+  button, select, summary, [role='button'] {
+    cursor: pointer;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  .field *:focus-visible,
+  .field:focus-visible {
+    outline-color: var(--field-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -137,54 +141,113 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
 
-  *:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+@layer components {
+  .field {
+    background: var(--field);
+    color: var(--field-fg);
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Inter', sans-serif;
-    font-weight: var(--font-weight-semibold);
+  /* Text links inside running copy. */
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  /* The edge of the field already separates it from what follows. */
+  .field + section > div > div {
+    border-top: 0 !important;
+  }
+  .field .link {
+    color: var(--field-accent);
   }
 
-  article, .prose {
-    font-family: 'Source Serif 4', Georgia, serif;
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 560;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover {
+    background: var(--accent-strong);
+  }
+  .field .btn {
+    border-color: var(--field-line);
+    color: var(--field-fg);
+  }
+  .field .btn:hover {
+    border-color: var(--field-accent);
+  }
+  .field .btn-primary {
+    background: var(--field-fg);
+    border-color: var(--field-fg);
+    color: var(--field);
   }
 
-  code, pre, .mono {
-    font-family: 'JetBrains Mono', 'Consolas', monospace;
+  /* Long-form text. */
+  .reading {
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    line-height: 1.65;
+    max-width: 40rem;
+  }
+  .reading > * + * {
+    margin-top: 1.15em;
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .seg button {
+    padding: 0.5rem 0.9rem;
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+    color: var(--field-muted);
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--field-fg);
+    color: var(--field);
+    font-weight: 560;
+  }
+
+  input[type='range'] {
+    accent-color: var(--field-accent);
+    height: 2rem;
+  }
+
+  .katex-display {
+    margin: 0;
   }
 }
 
 @layer utilities {
-  /*
-   * Display serif. Use this class rather than an inline
-   * style={{ fontFamily: 'Source Serif 4, Georgia, serif' }} — unquoted, the
-   * "4" is not a valid CSS identifier, so the browser drops the whole
-   * declaration and the serif never applies.
-   */
   .font-serif-display {
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: var(--font-serif);
   }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  .line-clamp-6 {
-    display: -webkit-box;
-    -webkit-line-clamp: 6;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .wide {
+    font-stretch: 118%;
   }
 }
 
@@ -204,7 +267,8 @@
    * Tailwind generates its own `print:hidden` utility.
    */
   nav,
-  footer {
+  footer,
+  [data-print='hide'] {
     display: none !important;
   }
 
@@ -223,7 +287,7 @@
   body {
     background: #fff;
     color: #000;
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: var(--font-serif);
   }
 
   * {
@@ -325,6 +389,8 @@
   }
 
   .cv-page p,
+  .cv-page ul,
+  .cv-page ol,
   .cv-page li,
   .cv-page span,
   .cv-page div {

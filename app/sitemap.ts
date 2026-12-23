@@ -1,20 +1,15 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
+import { PUBLICATIONS } from '@/lib/publications';
+import { RESEARCH, researchHref } from '@/lib/research';
+import { SOFTWARE_PROJECTS } from '@/lib/software';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
-    '',
-    '/about',
-    '/research',
-    '/research/amlp',
-    '/publications',
-    '/publications/lahouari-amlp-2025',
-    '/software',
-    '/software/amlp',
-    '/software/molcryst',
-    '/talks',
-    '/cv',
-    '/contact',
+    '', '/about', '/research', ...RESEARCH.map((r) => researchHref(r.slug)),
+    '/publications', ...PUBLICATIONS.filter((p) => p.slug).map((p) => `/publications/${p.slug}`),
+    '/software', ...SOFTWARE_PROJECTS.map((p) => `/software/${p.slug}`),
+    '/talks', '/cv', '/contact',
   ];
 
   return routes.map((route) => ({
