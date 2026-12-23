@@ -125,6 +125,9 @@ export const MODEL_ERRORS: { compound: Compound; energy: number; force: number }
 ];
 export const MODEL_ERROR_MEAN = { energy: 0.141, force: 0.648 };
 
+/** 3.700 meV/atom and 8.300 meV/angstrom in the repository's model table, times 0.0964853. */
+export const ACRIDINE_ERRORS = { energy: 0.357, force: 0.801 };
+
 /** Relative lattice energies against DFT, mean over systems, Table 3. */
 export const BENCHMARK = [
   { model: 'MolCryst-MLIPs', mae: 0.98, tau: 0.397, stable: '9 of 9', ours: true },

@@ -8,12 +8,12 @@ import { CodeBlock } from '@/components/code-block';
 import { CitationCard } from '@/components/citation-card';
 import { citationsFor } from '@/lib/citations';
 import { getPublication } from '@/lib/publications';
-import { MODEL_ERRORS, MODEL_ERROR_MEAN, POLYMORPHS } from '@/lib/polymorphs';
+import { ACRIDINE_ERRORS, MODEL_ERRORS, MODEL_ERROR_MEAN, POLYMORPHS } from '@/lib/polymorphs';
 
 export const metadata: Metadata = {
   title: 'MolCryst-MLIPs',
   description:
-    'An open database of MACE potentials fine-tuned for nine polymorphic molecular crystals, with the DFT data they were trained on.',
+    'An open database of MACE potentials fine-tuned for ten polymorphic molecular crystals, with the DFT data they were trained on.',
   alternates: { canonical: '/software/molcryst' },
 };
 
@@ -26,10 +26,16 @@ export default function Page() {
     <>
       <SoftwareHeader
         slug="molcryst"
-        lead="Fine-tuned MACE potentials for nine molecular crystals, open and ready to run, with their DFT training data."
+        lead="Fine-tuned MACE potentials for ten molecular crystals, acridine included, open and ready to run with their DFT training data."
       />
       <Field><PolymorphAtlas /></Field>
 
+      <Section title="Try it">
+        <p className="text-lg">
+          <Link href="/simulate" className="link">Run a simulation in your browser</Link>: molecular dynamics,
+          relaxation or energies for any of the ten crystals.
+        </p>
+      </Section>
       <Section title="Accuracy">
         <p className="text-lg">
           Each compound has its own model, fine-tuned from MACE-MH-1. These are the mean absolute errors against
@@ -54,8 +60,16 @@ export default function Page() {
                   <td className="py-2.5 pl-4 text-right">{m.force.toFixed(3)}</td>
                 </tr>
               ))}
+              <tr className="border-t border-border">
+                <th scope="row" className="font-normal text-left py-2.5 pr-4">
+                  Acridine <Link href="/publications/acridine-2026" className="link text-sm">separate paper</Link>
+                </th>
+                <td className="hidden sm:table-cell py-2.5 px-4 text-right" />
+                <td className="py-2.5 px-4 text-right">{ACRIDINE_ERRORS.energy.toFixed(3)}</td>
+                <td className="py-2.5 pl-4 text-right">{ACRIDINE_ERRORS.force.toFixed(3)}</td>
+              </tr>
               <tr className="border-t-2 border-fg font-semibold">
-                <th scope="row" className="text-left py-2.5 pr-4">Mean</th>
+                <th scope="row" className="text-left py-2.5 pr-4">Mean of the nine</th>
                 <td className="hidden sm:table-cell py-2.5 px-4 text-right" />
                 <td className="py-2.5 px-4 text-right">{MODEL_ERROR_MEAN.energy.toFixed(3)}</td>
                 <td className="py-2.5 pl-4 text-right">{MODEL_ERROR_MEAN.force.toFixed(3)}</td>
@@ -64,8 +78,9 @@ export default function Page() {
           </table>
         </div>
         <p className="mt-4 text-sm text-fg-muted">
-          Validation set, Table 2 of the paper. Reference: PBE-D4 in VASP, 650 eV cutoff. The repository also
-          holds a model for acridine.
+          Validation set, Table 2 of the paper. Reference: PBE-D4 in VASP, 650 eV cutoff. Acridine was added to
+          the database later: its errors come from the repository, converted from 3.7 meV/atom and 8.3 meV/Å, and
+          are not part of the mean.
         </p>
       </Section>
 

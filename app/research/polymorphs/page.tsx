@@ -4,6 +4,7 @@ import { Field, PageHeader, Section } from '@/components/ui';
 import { PolymorphAtlas } from '@/components/polymorph-atlas';
 import { TiFigure } from '@/components/ti-figure';
 import { BenchmarkFigure } from '@/components/benchmark-figure';
+import { AcridineFigure } from '@/components/acridine-figure';
 import { Equation } from '@/components/equation';
 import { TopicEnd, Where, area } from '@/components/research-parts';
 
@@ -67,11 +68,22 @@ export default function Page() {
           <p>
             <Link href="/publications/acridine-2026" className="link">Acridine</Link> puts the whole approach
             to the test. It has many known forms, and we worked on it together with experimentalists who grow
-            the crystals. The free energies from our potential reproduce the observed order of stability and
-            show a shallow landscape. The same study solves the structure of Form VIII and explains why some
-            additives favour one form over another.
+            the crystals. The same study solves the structure of Form VIII and explains why some additives favour
+            one form over another.
+          </p>
+          <p>
+            Free energies from our potential place Form III just below Form II at 300 K, and the four metastable
+            forms within 0.6 kJ/mol of each other. The two stable forms swap places near 290 K in the
+            calculation; experiment puts that point at about 318 K.
           </p>
         </div>
+      </Section>
+      <Field><div className="overflow-x-auto"><AcridineFigure /></div></Field>
+      <Section title="Try it">
+        <p className="text-lg">
+          <Link href="/simulate" className="link">Run a simulation</Link> of acridine or any of the other nine
+          crystals in your browser.
+        </p>
       </Section>
       <TopicEnd slug="polymorphs" />
     </>

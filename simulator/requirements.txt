@@ -1,0 +1,6 @@
+torch==2.10.0
+mace-torch==0.3.17
+ase==3.30.0
+h5py==3.16.0
+matplotlib>=3.9
+huggingface_hub

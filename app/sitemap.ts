@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '', '/about', '/research', ...RESEARCH.map((r) => researchHref(r.slug)),
     '/publications', ...PUBLICATIONS.filter((p) => p.slug).map((p) => `/publications/${p.slug}`),
     '/software', ...SOFTWARE_PROJECTS.map((p) => `/software/${p.slug}`),
-    '/talks', '/cv', '/contact',
+    '/simulate', '/talks', '/cv', '/contact',
   ];
 
   return routes.map((route) => ({

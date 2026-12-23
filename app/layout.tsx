@@ -74,7 +74,7 @@ const personJsonLd = {
 /** Everything the site search can find. */
 const ENTRIES: CommandEntry[] = [
   ...[
-    ['Publications', '/publications'], ['Software and data', '/software'], ['Talks', '/talks'],
+    ['Publications', '/publications'], ['Run a simulation', '/simulate'], ['Software and data', '/software'], ['Talks', '/talks'],
     ['CV', '/cv'], ['About', '/about'], ['Contact', '/contact'],
   ].map(([label, href]) => ({ group: 'Pages', label, href })),
   ...RESEARCH.map((r) => ({ group: 'Research', label: r.title, href: researchHref(r.slug) })),

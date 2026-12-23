@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { PageHeader, Section } from '@/components/ui';
 import { SoftwareRow } from '@/components/software-row';
 import { getSoftwareProjects } from '@/lib/software';
@@ -23,6 +24,12 @@ export default async function Page() {
       />
       <Section title="Projects">
         {projects.map((p) => <SoftwareRow key={p.id} project={p} />)}
+      </Section>
+      <Section title="In the browser">
+        <p className="text-lg">
+          <Link href="/simulate" className="link">Run a simulation</Link> with the trained models, without
+          installing anything.
+        </p>
       </Section>
     </>
   );

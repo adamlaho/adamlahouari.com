@@ -115,6 +115,23 @@ hidden field that catches simple bots.
 | Adaptive resolution | `components/hadress-figure.tsx` | Drawing of the method, labelled as such |
 | AMLP stages | `components/pipeline-figure.tsx` | The six steps of the pipeline |
 
+## Simulator
+
+`/simulate` embeds MolCryst Lab, a Hugging Face Space whose code is in
+`simulator/`. Publishing it (once, and after each change to that folder):
+
+```bash
+cd simulator
+pip install h5py ase numpy huggingface_hub
+python prepare_structures.py          # writes structures/*.xyz; look at them in OVITO
+hf auth login                         # needs a token with write access
+hf repos create adamlaho/molcryst-lab --type space --space-sdk gradio --exist-ok
+hf upload adamlaho/molcryst-lab . . --type space --exclude "**/__pycache__/**"
+```
+
+Then choose ZeroGPU under Settings > Hardware on the Space. The page checks
+every five minutes whether the Space is up, and shows local instructions if not.
+
 ## Known gaps
 
 - `/cv` uses the browser print dialog; there is no pre-rendered PDF.

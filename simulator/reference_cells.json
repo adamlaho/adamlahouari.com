@@ -1,0 +1,782 @@
+[
+{
+"compound": "Resorcinol",
+"refcode": "RESORA03",
+"cell": [
+10.333,
+9.266,
+5.562,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Resorcinol",
+"refcode": "RESORA08",
+"cell": [
+7.785,
+12.467,
+5.36,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Resorcinol",
+"refcode": "RESORA13",
+"cell": [
+10.339,
+9.289,
+5.555,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Resorcinol",
+"refcode": "RESORA16",
+"cell": [
+10.327,
+9.25,
+5.574,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN01",
+"cell": [
+14.182,
+3.62,
+10.476,
+90.0,
+100.76,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN02",
+"cell": [
+5.655,
+5.118,
+9.764,
+98.08,
+97.62,
+106.94
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN14",
+"cell": [
+22.647,
+6.704,
+3.595,
+90.0,
+100.82,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN15",
+"cell": [
+3.596,
+6.701,
+22.246,
+90.0,
+92.32,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN16",
+"cell": [
+5.112,
+5.655,
+9.78,
+97.61,
+98.03,
+106.97
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN17",
+"cell": [
+7.124,
+3.664,
+10.457,
+90.0,
+106.0,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN18",
+"cell": [
+14.188,
+3.618,
+10.473,
+90.0,
+100.72,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN20",
+"cell": [
+7.124,
+3.663,
+10.458,
+90.0,
+106.02,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN21",
+"cell": [
+3.597,
+6.701,
+22.248,
+90.0,
+91.95,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN22",
+"cell": [
+3.596,
+6.701,
+22.252,
+90.0,
+92.47,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN23",
+"cell": [
+14.19,
+3.619,
+10.468,
+90.0,
+100.69,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN25",
+"cell": [
+5.111,
+5.654,
+9.786,
+97.63,
+98.01,
+107.04
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN27",
+"cell": [
+3.596,
+6.701,
+22.251,
+90.0,
+92.67,
+90.0
+]
+},
+{
+"compound": "Pyrazinamide",
+"refcode": "PYRZIN29",
+"cell": [
+14.193,
+3.619,
+10.464,
+90.0,
+100.67,
+90.0
+]
+},
+{
+"compound": "Niacinamide",
+"refcode": "NICOAM01",
+"cell": [
+3.856,
+15.472,
+9.226,
+90.0,
+97.38,
+90.0
+]
+},
+{
+"compound": "Niacinamide",
+"refcode": "NICOAM05",
+"cell": [
+3.859,
+15.444,
+9.228,
+90.0,
+97.32,
+90.0
+]
+},
+{
+"compound": "Niacinamide",
+"refcode": "NICOAM07",
+"cell": [
+3.77,
+14.287,
+5.076,
+90.0,
+94.21,
+90.0
+]
+},
+{
+"compound": "Niacinamide",
+"refcode": "NICOAM08",
+"cell": [
+3.724,
+12.274,
+12.96,
+71.11,
+84.77,
+84.54
+]
+},
+{
+"compound": "Niacinamide",
+"refcode": "NICOAM13",
+"cell": [
+3.857,
+15.481,
+9.219,
+90.0,
+97.31,
+90.0
+]
+},
+{
+"compound": "Niacinamide",
+"refcode": "NICOAM17",
+"cell": [
+10.077,
+5.96,
+9.736,
+90.0,
+100.0,
+90.0
+]
+},
+{
+"compound": "Niacinamide",
+"refcode": "NICOAM18",
+"cell": [
+7.429,
+7.905,
+10.694,
+108.02,
+102.72,
+96.55
+]
+},
+{
+"compound": "Nicotinic acid",
+"refcode": "NICOAC01",
+"cell": [
+7.128,
+11.585,
+7.001,
+90.0,
+114.54,
+90.0
+]
+},
+{
+"compound": "Nicotinic acid",
+"refcode": "NICOAC05",
+"cell": [
+7.134,
+11.597,
+6.998,
+90.0,
+114.97,
+90.0
+]
+},
+{
+"compound": "Nicotinic acid",
+"refcode": "NICOAC07",
+"cell": [
+7.141,
+11.593,
+7.002,
+90.0,
+115.13,
+90.0
+]
+},
+{
+"compound": "Nicotinic acid",
+"refcode": "NICOAC08",
+"cell": [
+7.129,
+11.589,
+6.995,
+90.0,
+114.77,
+90.0
+]
+},
+{
+"compound": "Isonicotinamide",
+"refcode": "EHOWIH",
+"cell": [
+10.088,
+5.692,
+9.899,
+90.0,
+98.0,
+90.0
+]
+},
+{
+"compound": "Isonicotinamide",
+"refcode": "EHOWIH01",
+"cell": [
+10.098,
+5.687,
+9.9,
+90.0,
+98.02,
+90.0
+]
+},
+{
+"compound": "Isonicotinamide",
+"refcode": "EHOWIH03",
+"cell": [
+10.002,
+7.228,
+15.689,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Isonicotinamide",
+"refcode": "EHOWIH05",
+"cell": [
+5.053,
+9.286,
+12.019,
+90.0,
+89.67,
+90.0
+]
+},
+{
+"compound": "Isonicotinamide",
+"refcode": "EHOWIH07",
+"cell": [
+10.088,
+5.693,
+9.9,
+90.0,
+97.92,
+90.0
+]
+},
+{
+"compound": "Durene",
+"refcode": "DURENE01",
+"cell": [
+11.583,
+5.493,
+6.753,
+90.0,
+112.56,
+90.0
+]
+},
+{
+"compound": "Durene",
+"refcode": "DURENE05",
+"cell": [
+6.759,
+11.581,
+5.492,
+90.0,
+90.0,
+112.71
+]
+},
+{
+"compound": "Durene",
+"refcode": "DURENE06",
+"cell": [
+6.77,
+5.493,
+10.912,
+90.0,
+102.1,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR01",
+"cell": [
+15.277,
+5.491,
+7.824,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR02",
+"cell": [
+15.277,
+5.491,
+7.822,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR11",
+"cell": [
+5.489,
+7.832,
+15.265,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR12",
+"cell": [
+15.259,
+5.492,
+7.83,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR13",
+"cell": [
+3.761,
+15.36,
+5.749,
+90.0,
+94.82,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR14",
+"cell": [
+16.759,
+5.86,
+13.652,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR18",
+"cell": [
+4.757,
+6.792,
+20.335,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR19",
+"cell": [
+15.268,
+5.493,
+7.825,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR20",
+"cell": [
+3.759,
+15.312,
+5.766,
+90.0,
+94.17,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR21",
+"cell": [
+15.29,
+5.495,
+7.812,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR22",
+"cell": [
+15.283,
+5.491,
+7.821,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Coumarin",
+"refcode": "COUMAR23",
+"cell": [
+15.278,
+5.491,
+7.822,
+90.0,
+90.0,
+90.0
+]
+},
+{
+"compound": "Benzoic acid",
+"refcode": "BENZAC01",
+"cell": [
+5.346,
+4.989,
+21.604,
+90.0,
+98.61,
+90.0
+]
+},
+{
+"compound": "Benzoic acid",
+"refcode": "BENZAC02",
+"cell": [
+5.381,
+5.003,
+21.426,
+90.0,
+98.69,
+90.0
+]
+},
+{
+"compound": "Benzoic acid",
+"refcode": "BENZAC12",
+"cell": [
+5.348,
+4.985,
+21.466,
+90.0,
+95.63,
+90.0
+]
+},
+{
+"compound": "Benzoic acid",
+"refcode": "BENZAC20",
+"cell": [
+5.345,
+4.989,
+21.476,
+90.0,
+95.64,
+90.0
+]
+},
+{
+"compound": "Benzoic acid",
+"refcode": "BENZAC22",
+"cell": [
+5.391,
+4.996,
+21.289,
+90.0,
+95.85,
+90.0
+]
+},
+{
+"compound": "Benzoic acid",
+"refcode": "BENZAC23",
+"cell": [
+4.992,
+5.367,
+21.371,
+95.72,
+89.98,
+89.99
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID01",
+"cell": [
+5.496,
+4.991,
+21.167,
+90.0,
+88.5,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID07",
+"cell": [
+5.551,
+5.072,
+20.933,
+90.0,
+88.75,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID08",
+"cell": [
+5.012,
+5.362,
+22.172,
+90.0,
+102.36,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID11",
+"cell": [
+5.01,
+5.363,
+21.669,
+90.0,
+90.72,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID12",
+"cell": [
+5.01,
+5.366,
+22.295,
+90.0,
+103.71,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID14",
+"cell": [
+5.498,
+4.992,
+21.145,
+90.0,
+91.52,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID15",
+"cell": [
+5.495,
+4.99,
+21.175,
+90.0,
+91.49,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID16",
+"cell": [
+5.01,
+5.364,
+22.31,
+90.0,
+103.72,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID17",
+"cell": [
+5.011,
+5.364,
+22.284,
+90.0,
+103.71,
+90.0
+]
+},
+{
+"compound": "Benzamide",
+"refcode": "BZAMID18",
+"cell": [
+5.492,
+4.989,
+21.185,
+90.0,
+91.48,
+90.0
+]
+}
+]

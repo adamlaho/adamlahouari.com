@@ -1,0 +1,237 @@
+"""MolCryst Lab: run the MolCryst-MLIPs potentials from a browser."""
+
+from __future__ import annotations
+
+try:
+    import spaces  # ZeroGPU; must be imported before torch
+
+    gpu = spaces.GPU(duration=60)
+except ImportError:
+    def gpu(fn):
+        return fn
+
+import csv
+import html
+import json
+import os
+import tempfile
+from pathlib import Path
+
+os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
+
+import gradio as gr
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+from ase.io import write
+
+import sim
+
+TASKS = {
+    "Molecular dynamics (NVT)": "nvt",
+    "Relax atoms": "relax",
+    "Relax atoms and cell": "relax_cell",
+    "Energy and forces": "energy",
+}
+UPLOAD = "Upload my own"
+VIOLET, PINK = "#57068c", "#c2255c"
+
+plt.rcParams.update({
+    "font.size": 22, "axes.titlesize": 22, "axes.labelsize": 22, "xtick.labelsize": 22,
+    "ytick.labelsize": 22, "legend.fontsize": 22, "axes.spines.top": False, "axes.spines.right": False,
+})
+
+
+def viewer(frames, note: str) -> str:
+    """Animated 3D view. The page is built from numbers only, never from file text."""
+    keep = frames[:: max(1, len(frames) // 60)]
+    xyz = []
+    for a in keep:
+        xyz.append(f"{len(a)}\n\n" + "\n".join(
+            f"{s} {x:.4f} {y:.4f} {z:.4f}" for s, (x, y, z) in zip(a.get_chemical_symbols(), a.positions)
+        ))
+    v = np.asarray(keep[0].cell)
+    corners = [[0, 0, 0], v[0], v[1], v[2], v[0] + v[1], v[0] + v[2], v[1] + v[2], v.sum(0)]
+    edges = [(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 4), (2, 6), (3, 5), (3, 6), (4, 7), (5, 7), (6, 7)]
+    lines = [[list(map(float, corners[i])), list(map(float, corners[j]))] for i, j in edges]
+    page = f"""<!doctype html><meta charset="utf-8">
+<style>html,body{{margin:0;height:100%;background:#1d0b33}}#v{{position:absolute;inset:0}}</style>
+<div id="v" role="img" aria-label="{html.escape(note, quote=True)}"></div>
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2.4.2/build/3Dmol-min.js"></script>
+<script>
+const view=$3Dmol.createViewer("v",{{backgroundColor:"#1d0b33"}});
+view.addModelsAsFrames({json.dumps(chr(10).join(xyz) + chr(10))},"xyz");
+view.setStyle({{}},{{stick:{{radius:0.13}},sphere:{{scale:0.2}}}});
+for(const [s,e] of {json.dumps(lines)})view.addLine({{start:{{x:s[0],y:s[1],z:s[2]}},end:{{x:e[0],y:e[1],z:e[2]}},color:"#bcaacf"}});
+view.zoomTo();view.render();
+if({len(keep)}>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)view.animate({{loop:"forward",interval:60}});
+</script>"""
+    return (
+        f'<iframe title="{html.escape(note, quote=True)}" sandbox="allow-scripts" '
+        f'style="width:100%;height:440px;border:0;border-radius:6px" srcdoc="{html.escape(page, quote=True)}"></iframe>'
+    )
+
+
+def plots(result: sim.Result, task: str, temperature: float):
+    if task == "energy":
+        return None
+    rows = np.array(result.rows)
+    x, label = (rows[:, 1] / 1000, "Time (ps)") if task == "nvt" else (rows[:, 0], "Step")
+    fig, axes = plt.subplots(1, 2, figsize=(15, 7), layout="constrained")
+    axes[0].plot(x, rows[:, 2] - rows[0, 2], color=VIOLET, lw=2.5)
+    axes[0].set(xlabel=label, ylabel="Energy change\n(kJ/mol per molecule)")
+    if task == "nvt":
+        axes[1].plot(x, rows[:, 3], color=PINK, lw=2.5)
+        axes[1].axhline(temperature, color="0.4", ls="--", lw=1.5)
+        axes[1].set(xlabel=label, ylabel="Temperature (K)")
+    else:
+        axes[1].semilogy(x, rows[:, 4], color=PINK, lw=2.5)
+        axes[1].axhline(0.01, color="0.4", ls="--", lw=1.5)
+        axes[1].set(xlabel=label, ylabel="Largest force (eV/Å)")
+    for ax in axes:
+        ax.set_box_aspect(1)
+        ax.locator_params(axis="x", nbins=4)
+    return fig
+
+
+def summary(result: sim.Result, task: str, steps: int, timestep: float, start_cell) -> str:
+    first, last = result.rows[0], result.rows[-1]
+    n = len(result.frames[0])
+    lines = [f"**{result.molecules} molecules, {n} atoms**, finished in {result.seconds:.0f} s."]
+    if task == "energy":
+        lines.append(f"Energy: {last[2]:.2f} kJ/mol per molecule, on the energy scale of the model. "
+                     f"Largest force: {last[4]:.3f} eV/Å.")
+    elif task == "nvt":
+        half = np.array(result.rows)[len(result.rows) // 2:]
+        lines.append(f"{last[1] / 1000:.2f} ps in steps of {timestep} fs. "
+                     f"Mean temperature in the second half: {half[:, 3].mean():.0f} K.")
+        if result.stopped_early:
+            lines.append(f"The time limit was reached after {last[0]} of {steps} steps. Use fewer molecules or fewer steps.")
+    else:
+        lines.append(f"The energy went down by {first[2] - last[2]:.2f} kJ/mol per molecule in {last[0]} steps. "
+                     f"Largest force now: {last[4]:.3f} eV/Å.")
+        if result.stopped_early:
+            lines.append("It is not fully relaxed: the target is 0.01 eV/Å.")
+        if task == "relax_cell":
+            end = result.frames[-1].cell
+            lines.append(f"Volume change: {100 * (end.volume / start_cell.volume - 1):+.1f}%. New cell: "
+                         + ", ".join(f"{v:.2f}" for v in end.lengths()) + " Å; "
+                         + ", ".join(f"{v:.1f}" for v in end.angles()) + "°.")
+    if task != "energy":
+        lines.append("All molecules kept their bonds." if result.intact else
+                     "**Some bonds changed.** These models are not made for reactions, so do not trust this run.")
+    return "\n\n".join(lines)
+
+
+@gpu
+def compute(model_path, atoms, name, task, temperature, steps, timestep):
+    """The only part that needs a GPU."""
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    # Dynamics in single precision for speed; energies and relaxations in double.
+    calc = sim.calculator(model_path, device, "float32" if task == "nvt" else "float64")
+    return sim.run(atoms, sim.COMPOUNDS[name], calc, task, temperature=temperature, steps=steps, timestep=timestep)
+
+
+def model_file(name: str) -> str:
+    from huggingface_hub import hf_hub_download
+
+    return hf_hub_download(sim.REPO, f"models/{sim.COMPOUNDS[name].model}.model")
+
+
+def simulate(name, choice, upload, task_label, temperature, steps, timestep, grow):
+    try:
+        compound = sim.COMPOUNDS[name]
+        task = TASKS[task_label]
+        if choice == UPLOAD or not choice:
+            if not upload:
+                raise sim.StructureError("Choose a starting structure, or upload a CIF, XYZ or POSCAR file.")
+            atoms = sim.load_upload(upload, compound)
+        else:
+            atoms = sim.load_structure(name, choice)
+        if task == "nvt" and grow:
+            atoms = sim.make_whole(atoms).repeat(sim.repeats_for(atoms))
+        # The sliders set these limits too; the API must respect them as well.
+        temperature = float(np.clip(temperature, 10, 500))
+        steps = int(np.clip(steps, 10, 5000)) if task == "nvt" else 300
+        timestep = float(np.clip(timestep, 0.25, 1.0))
+        cell = atoms.cell.copy()
+        result = compute(model_file(name), atoms, name, task, temperature, steps, timestep)
+    except sim.StructureError as exc:
+        raise gr.Error(str(exc), print_exception=False) from exc
+    except FloatingPointError as exc:
+        raise gr.Error("The simulation became unstable. Relax the structure first, or lower the temperature.",
+                       print_exception=False) from exc
+
+    folder = Path(tempfile.mkdtemp())
+    stem = f"{compound.model}_{task}"
+    write(folder / f"{stem}.xyz", result.frames, format="extxyz")
+    with open(folder / f"{stem}.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "time_fs", "energy_kJmol_per_molecule", "temperature_K", "max_force_eV_A"])
+        w.writerows(result.rows)
+    files = [str(folder / f"{stem}.xyz"), str(folder / f"{stem}.csv")]
+    if task in ("relax", "relax_cell"):
+        last = result.frames[-1].copy()
+        last.arrays.pop("forces", None)
+        write(folder / f"{stem}_final.cif", last)
+        files.append(str(folder / f"{stem}_final.cif"))
+    fig = plots(result, task, temperature)
+    out = (viewer(result.frames, f"{name}, {task_label.lower()}"), summary(result, task, steps, timestep, cell),
+           gr.update(value=fig, visible=fig is not None), gr.update(value=files, visible=True))
+    if fig is not None:
+        plt.close(fig)
+    return out
+
+
+def structure_choices(name):
+    labels = sim.list_structures(name)
+    return gr.update(choices=[*labels, UPLOAD], value=labels[0] if labels else UPLOAD), gr.update(visible=not labels)
+
+
+THEME = gr.themes.Base(
+    primary_hue=gr.themes.Color(*["#f6f3fa", "#eee6f5", "#dcc8ec", "#c39fde", "#a56bcb", "#8a3db8", "#57068c", "#4b0579", "#3f0467", "#2f034d", "#1d0b33"]),
+    neutral_hue="zinc", font=[gr.themes.GoogleFont("Archivo"), "sans-serif"], radius_size="sm",
+)
+
+with gr.Blocks(title="MolCryst Lab") as demo:
+    with gr.Row():
+        with gr.Column(scale=2, min_width=300):
+            name = gr.Dropdown(list(sim.COMPOUNDS), value="Resorcinol", label="Compound")
+            labels = sim.list_structures("Resorcinol")
+            choice = gr.Dropdown([*labels, UPLOAD], value=labels[0] if labels else UPLOAD, label="Starting structure",
+                                 info="Lowest-energy training frame of each crystal, or your own file")
+            upload = gr.File(label="CIF, extended XYZ or POSCAR", type="filepath", visible=not labels, height=150)
+            task = gr.Radio(list(TASKS), value="Molecular dynamics (NVT)", label="Calculation")
+            with gr.Group() as md:
+                temperature = gr.Slider(25, 500, value=300, step=5, label="Temperature (K)")
+                steps = gr.Slider(100, 3000, value=500, step=100, label="Steps")
+                timestep = gr.Slider(0.25, 1.0, value=0.5, step=0.25, label="Time step (fs)")
+                grow = gr.Checkbox(value=True, label="Repeat small cells until they are about 9 Å thick")
+            go = gr.Button("Run", variant="primary")
+        with gr.Column(scale=4, min_width=320):
+            view = gr.HTML()
+            text = gr.Markdown("Choose a crystal and press Run. A run may use up to 45 seconds of GPU time.")
+            plot = gr.Plot(show_label=False, visible=False)
+            files = gr.File(label="Trajectory (opens in OVITO) and log", file_count="multiple", visible=False)
+    with gr.Accordion("What these models can and cannot do", open=False):
+        gr.Markdown(
+            "Each model knows one compound, near the crystals it was trained on. It does not describe reactions, "
+            "mixtures or isolated molecules, and short runs are for exploring, not for publication.\n\n"
+            "The acridine model was trained without stress data, so take its cell relaxations with care.\n\n"
+            "Energies are potential energies. They do not include the thermal and entropy effects that decide "
+            "which polymorph is stable at a given temperature.\n\n"
+            "Please cite [MolCryst-MLIPs](https://doi.org/10.1021/acs.jctc.6c00735); for acridine, "
+            "[arXiv:2610.37597](https://arxiv.org/abs/2610.37597)."
+        )
+
+    name.change(structure_choices, name, [choice, upload], show_progress="hidden")
+    choice.change(lambda c: gr.update(visible=c == UPLOAD), choice, upload, show_progress="hidden")
+    task.change(lambda t: gr.update(visible=TASKS[t] == "nvt"), task, md, show_progress="hidden")
+    go.click(simulate, [name, choice, upload, task, temperature, steps, timestep, grow], [view, text, plot, files],
+             concurrency_limit=1)
+
+if __name__ == "__main__":
+    demo.queue(max_size=20).launch(theme=THEME)

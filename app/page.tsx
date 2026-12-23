@@ -30,6 +30,9 @@ export default async function HomePage() {
           accuracy, fast enough to simulate crystals, surfaces and reactions.
         </p>
         <PolymorphAtlas />
+        <p className="mt-8">
+          <Link href="/simulate" className="btn btn-primary">Run a simulation of these crystals</Link>
+        </p>
       </Field>
 
       <Container className="py-14 md:py-20 grid md:grid-cols-[13rem_minmax(0,1fr)] gap-x-12 gap-y-8">
