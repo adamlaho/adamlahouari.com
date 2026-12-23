@@ -62,10 +62,10 @@ void finish(vec3 colour, vec3 n, float z) {
 }`;
 const BALL_V = HEAD + `
 layout(location=0) in vec2 corner; layout(location=1) in vec4 ball; layout(location=2) in vec3 tint;
-out vec2 at; flat out vec4 b; flat out vec3 colour;
+out vec2 at; out vec4 b; out vec3 colour;
 void main() { at = corner; b = ball; colour = tint; gl_Position = place(vec3(ball.xy + corner * ball.w, ball.z)); }`;
 const BALL_F = HEAD + SHADE + `
-in vec2 at; flat in vec4 b; flat in vec3 colour;
+in vec2 at; in vec4 b; in vec3 colour;
 void main() {
   float d = dot(at, at); if (d > 1.0) discard;
   vec3 n = vec3(at, sqrt(1.0 - d));
@@ -74,7 +74,7 @@ void main() {
 const STICK_V = HEAD + `
 layout(location=0) in vec2 corner; layout(location=1) in vec3 start; layout(location=2) in vec4 stop;
 layout(location=3) in vec3 tint1; layout(location=4) in vec3 tint2;
-out vec2 at; flat out vec3 p, axis; flat out vec4 size; flat out vec3 c1, c2; flat out vec2 along;
+out vec2 at; out vec3 p, axis; out vec4 size; out vec3 c1, c2; out vec2 along;
 void main() {
   vec3 d = stop.xyz - start; float len = length(d); d /= len;
   float flat_ = max(length(d.xy), 1e-3); vec2 u = length(d.xy) > 1e-3 ? d.xy / flat_ : vec2(1, 0);
@@ -84,7 +84,7 @@ void main() {
   gl_Position = place(vec3(start.xy + u * at.x + vec2(-u.y, u.x) * at.y * r, start.z));
 }`;
 const STICK_F = HEAD + SHADE + `
-in vec2 at; flat in vec3 p, axis; flat in vec4 size; flat in vec3 c1, c2; flat in vec2 along;
+in vec2 at; in vec3 p, axis; in vec4 size; in vec3 c1, c2; in vec2 along;
 void main() {
   float s = at.y; if (abs(s) > 1.0) discard;
   float c = sqrt(1.0 - s * s);
@@ -93,7 +93,7 @@ void main() {
   if (t < 0.0 || t > size.x) discard;
   finish(t < 0.5 * size.x ? c1 : c2, side * s + up * c, p.z + axis.z * t + size.y * c * up.z);
 }`;
-let paint;
+let paint, tested = null;
 function graphics() {
   const gl = canvas.getContext('webgl2', {antialias: false, alpha: false, powerPreference: 'high-performance'});
   if (!gl) return null;
@@ -110,7 +110,7 @@ function graphics() {
   };
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
   const shape = (prog, sizes) => {
     const vao = gl.createVertexArray(), data = gl.createBuffer(), stride = sizes.reduce((a, b) => a + b, 0);
     gl.bindVertexArray(vao);
@@ -125,7 +125,7 @@ function graphics() {
       gl.useProgram(prog.p); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, data);
       gl.bufferData(gl.ARRAY_BUFFER, values, gl.DYNAMIC_DRAW);
       gl.uniform2f(prog.scale, scale[0], scale[1]); gl.uniform1f(prog.reach, reach); gl.uniform3f(prog.back, ...BACK);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, values.length / stride);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, values.length / stride);
     };
   };
   const balls = shape(program(BALL_V, BALL_F), [4, 3]), sticks = shape(program(STICK_V, STICK_F), [3, 4, 3, 3]);
@@ -143,6 +143,15 @@ function graphics() {
       tints[i][0], tints[i][1], tints[i][2], tints[j][0], tints[j][1], tints[j][2]], 13*q));
     EDGES.forEach(([i, j], q) => s.set([...box[i], ...box[j], EDGE, .72,.62,.86, .72,.62,.86], 13*(D.bonds.length + q)));
     balls(b, scale); sticks(s, scale);
+    if (tested === D) return;
+    // Look at the pixel of the atom in front. If it shows only background, this graphics card does not draw as it should.
+    tested = D;
+    let front = 0;
+    for (let i = 1; i < n; i++) if (pos[3*i+2] + tints[i][3] > pos[3*front+2] + tints[front][3]) front = i;
+    const x = Math.round(W/2 + pos[3*front] * k * W/w), y = Math.round(H/2 + pos[3*front+1] * k * H/h), seen = new Uint8Array(4);
+    if (x < 1 || y < 1 || x >= W || y >= H) return;
+    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, seen);
+    if (gl.getError() || BACK.every((v, i) => Math.abs(seen[i] - 255*v) < 12)) simpler();
   };
 }
 /* Simpler drawing for browsers without WebGL. */
@@ -175,11 +184,12 @@ function flat() {
     }
   };
 }
+function simpler() {
+  const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; paint = flat(); redraw();
+}
 try { paint = graphics(); } catch (e) { console.warn(e); }
-if (!paint && !canvas.getContext('2d')) { const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; }
-paint = paint || flat();
-canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-canvas.addEventListener('webglcontextrestored', () => { paint = graphics(); redraw(); });
+if (!paint) { const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; paint = flat(); }
+canvas.addEventListener('webglcontextlost', simpler);
 
 function turner(mid) {
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -286,19 +296,20 @@ let before = 0;
 })(0);
 play.onclick = () => { setPlaying(!playing); if (playing && live) at = D.frames.length - 1; redraw(); };
 slider.oninput = () => { setPlaying(false); at = +slider.value; redraw(); };
-canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
-canvas.onpointermove = e => {
+const stage = $('stage');
+stage.onpointerdown = e => { drag = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); };
+stage.onpointermove = e => {
   if (!drag) return;
   yaw += (e.clientX - drag[0]) * 0.008;
   pitch = Math.max(-1.5, Math.min(1.5, pitch + (e.clientY - drag[1]) * 0.008));
   drag = [e.clientX, e.clientY]; redraw();
 };
-canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
-canvas.addEventListener('wheel', e => {
+stage.onpointerup = stage.onpointercancel = () => { drag = null; };
+stage.addEventListener('wheel', e => {
   if (!e.ctrlKey && !e.metaKey) return;
   e.preventDefault(); zoom = Math.max(0.5, Math.min(6, zoom * Math.exp(-e.deltaY * 0.005))); redraw();
 }, {passive: false});
 addEventListener('message', e => { if (e.source === parent && e.data && e.data.frames) show(e.data); });
-new ResizeObserver(redraw).observe(canvas);
+new ResizeObserver(redraw).observe(stage);
 show(/*DATA*/null);
 </script>

@@ -71,13 +71,16 @@ def scene(pairs, note: str, mode: str, dynamics: bool) -> dict:
     """What the 3D view needs to draw some (row, frame) pairs. Numbers only."""
     first = pairs[0][1]
     start = first.info.get("first_energy", 0.0)
+    # Keep the crystal in its box: a drift of the whole crystal means nothing here.
+    home = first.info.get("centre")
+    place = lambda f: f.positions if home is None else f.positions - f.positions.mean(axis=0) + home
     return {
         "mode": mode, "title": note, "dynamics": dynamics,
         "symbols": first.get_chemical_symbols(),
         # Molecules are whole, so a bond longer than 2.2 A here is one through the cell wall.
         "bonds": first.info["bonds"],
         # Hundredths of an angstrom as 16-bit integers: small, and finer than the eye can see.
-        "frames": [base64.b64encode(np.round(f.positions * 100).astype("<i2").tobytes()).decode() for _, f in pairs],
+        "frames": [base64.b64encode(np.round(place(f) * 100).astype("<i2").tobytes()).decode() for _, f in pairs],
         "cells": [np.round(f.cell.array, 3).tolist() for _, f in (pairs if not dynamics else pairs[-1:])],
         # step, time (ps), energy change, temperature, largest force, target temperature
         "rows": [[r[0], round(r[1] / 1000, 4), round(r[2] - start, 3), round(r[3], 1), round(r[4], 4), r[5]] for r, _ in pairs],
@@ -523,9 +526,9 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
             pairs = [part[1:]] if isinstance(part, tuple) else part
             step = pairs[-1][0][0]
             if first_energy is None:
-                first_energy = pairs[0][0][2]
+                first_energy, centre = pairs[0][0][2], pairs[0][1].positions.mean(axis=0)
             for _, frame in pairs:
-                frame.info.update(bonds=links, first_energy=first_energy)
+                frame.info.update(bonds=links, first_energy=first_energy, centre=centre)
             # At most a dozen frames at a time; the full trajectory follows at the end.
             yield show(scene(pairs[::-(-len(pairs) // 12)], title, "live", dynamics))
         finished = True
@@ -552,10 +555,14 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
     if source == "gpu" and session.left() > 15:
         result.engine += (f" **The GPU stays yours for {KEEP_GPU:.0f} seconds:** change the setup and press Run "
                           "to use it again.")
+    drift = np.linalg.norm(result.frames[-1].positions.mean(axis=0) - result.frames[0].positions.mean(axis=0))
+    if dynamics and drift > 1:
+        result.engine += f" The whole crystal drifted by {drift:.1f} Å; the 3D view hides this, the files do not."
     final = scene(thin(list(zip(result.rows, result.frames))), title, "done", dynamics)
     for frame in result.frames:  # only the 3D view needs these
         frame.info.pop("bonds", None)
         frame.info.pop("first_energy", None)
+        frame.info.pop("centre", None)
     # Show the full trajectory at once; the plots and files take a moment more.
     yield show(final, summary(result, task, steps, timestep, cell), running=False)
 
