@@ -44,14 +44,13 @@ export default async function Page() {
             OVITO.
           </p>
           <p>
-            The simulation starts at once on an ordinary processor and moves to a GPU when one is free. You see the
-            motion while it is being computed, and you can heat or cool the crystal during the run. The models are
-            run with <a href="https://arxiv.org/abs/2612.15932" className="link">TurboMACE</a>, whose forces are
-            checked against the original MACE code.
+            You see the motion while it is being computed, and you can heat or cool the crystal during the run. The
+            models are run with <a href="https://arxiv.org/abs/2612.15932" className="link">TurboMACE</a>, whose
+            forces are checked against the original MACE code.
           </p>
           <p>
-            GPUs are shared and free, so each visitor can use one only a few times per day; after that, runs stay on
-            the slower processor. For more,{' '}
+            GPUs are shared and free, so each visitor can use one only a few times per day. A GPU is kept for a short
+            while after a run, so you can change the setup and run again. For more,{' '}
             <Ext href={SIMULATOR.page}>open it on Hugging Face</Ext> and sign in there.
           </p>
         </div>

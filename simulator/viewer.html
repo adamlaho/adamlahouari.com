@@ -1,16 +1,17 @@
 <!doctype html><meta charset="utf-8">
 <style>
-html,body{margin:0;height:100%;background:#1d0b33;color:#f5effb;font:15px system-ui,sans-serif}
+html,body{margin:0;height:100%;background:#160a26;color:#f5effb;font:15px system-ui,sans-serif}
 body{display:flex;flex-direction:column}
-#stage{position:relative;flex:1;min-height:0}
-canvas{display:block;width:100%;height:100%}
-#c{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
-#now{position:absolute;left:14px;top:12px;pointer-events:none;text-shadow:0 0 6px #1d0b33,0 0 6px #1d0b33;font-variant-numeric:tabular-nums;line-height:1.35}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#stage canvas:active{cursor:grabbing}
+#now{position:absolute;left:14px;top:12px;pointer-events:none;text-shadow:0 0 6px #160a26,0 0 6px #160a26;font-variant-numeric:tabular-nums;line-height:1.35}
 #now b{display:block;font-size:22px;font-weight:600}
-#lines{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;gap:1px;flex:none;height:112px;background:#3b2459;border-top:1px solid #3b2459}
+.axis{position:absolute;transform:translate(-50%,-50%);font-weight:600;color:#f5c945;pointer-events:none;text-shadow:0 0 4px #160a26,0 0 4px #160a26}
+#lines{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;gap:1px;flex:none;height:104px;background:#3b2459;border-top:1px solid #3b2459}
 #lines[hidden],#bar[hidden]{display:none}
-#lines div{position:relative;min-width:0;overflow:hidden;background:#1d0b33}
-#lines canvas{position:absolute;inset:0}
+#lines div{position:relative;min-width:0;overflow:hidden;background:#160a26}
+#lines canvas{position:absolute;inset:0;width:100%;height:100%}
 #lines span{z-index:1;position:absolute;left:14px;top:7px;font-size:13px;color:#cbbbe0}
 #bar{display:flex;gap:12px;align-items:center;padding:8px 14px;border-top:1px solid #3b2459}
 button{font:inherit;color:inherit;background:none;border:1px solid #6b5488;border-radius:4px;min-height:36px;min-width:72px;cursor:pointer}
@@ -18,81 +19,195 @@ button:focus-visible,input:focus-visible{outline:2px solid #f5c945;outline-offse
 input{flex:1;min-width:0;accent-color:#f5c945}
 #t{min-width:76px;text-align:right;font-variant-numeric:tabular-nums}
 </style>
-<div id="stage"><canvas id="c" role="img"></canvas><div id="now"></div></div>
+<div id="stage"><canvas id="c" role="img"></canvas><i class="axis"></i><i class="axis"></i><i class="axis"></i><div id="now"></div></div>
 <div id="lines" hidden><div><span id="la"></span><canvas id="a"></canvas></div><div><span id="lb"></span><canvas id="b"></canvas></div></div>
-<div id="bar" hidden><button id="p">Pause</button><input id="s" type="range" min="0" value="0" aria-label="Frame"><span id="t"></span></div>
+<div id="bar" hidden><button id="p">Pause</button><input id="s" type="range" min="0" value="0" step="any" aria-label="Frame"><span id="t"></span></div>
 <script>
 const $ = id => document.getElementById(id);
-const canvas = $('c'), ctx = canvas.getContext('2d'), slider = $('s'), play = $('p');
-const COLOUR = {H: ['#f4f1f8', 0.32], C: ['#a9a2b8', 0.46], N: ['#6f9cf5', 0.46], O: ['#f0605f', 0.46]};
+let canvas = $('c');
+const slider = $('s'), play = $('p'), axes = document.querySelectorAll('.axis');
+const BACK = [22/255, 10/255, 38/255];
+// Colour and radius (A) of the ball of each element.
+const ATOM = {H: [0.95, 0.94, 0.97, 0.24], C: [0.72, 0.70, 0.79, 0.38], N: [0.32, 0.52, 1.0, 0.37], O: [0.98, 0.28, 0.27, 0.37]};
+const BOND = 0.13, EDGE = 0.035;
 const EDGES = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let D = null, yaw = 0.5, pitch = 0.35, zoom = 1, frame = 0, drag = null, waiting = false, playing = false;
-let live = false, reach = 1;
+let D = null, yaw = 0.5, pitch = 0.35, zoom = 1, at = 0, drag = null, waiting = false, playing = false;
+let live = false, reach = 1, fit = 1, rate = 20, arrived = 0;
 
-// Shaded spheres, drawn once per element and then copied.
-const mix = (hex, to, f) => '#' + [1, 3, 5].map(i => {
-  const v = parseInt(hex.slice(i, i + 2), 16);
-  return Math.round(v + (to - v) * f).toString(16).padStart(2, '0');
-}).join('');
-const BALL = {};
-for (const [el, [hex]] of Object.entries(COLOUR)) {
-  const c = BALL[el] = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d'), r = g.createRadialGradient(23, 21, 2, 32, 32, 31);
-  r.addColorStop(0, mix(hex, 255, 0.75)); r.addColorStop(0.35, hex); r.addColorStop(1, mix(hex, 0, 0.55));
-  g.fillStyle = r; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill();
-}
-
+const decode = text => {
+  const raw = atob(text), bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return new Int16Array(bytes.buffer);
+};
 const cellOf = i => D.cells[Math.min(i, D.cells.length - 1)];
-function corners(cell) {
-  const out = [];
-  for (let i = 0; i < 8; i++) out.push([0, 1, 2].map(k =>
-    (i & 1 ? cell[0][k] : 0) + (i & 2 ? cell[1][k] : 0) + (i & 4 ? cell[2][k] : 0)));
-  return out;
+const corners = cell => Array.from({length: 8}, (_, i) => [0, 1, 2].map(k =>
+  (i & 1 ? cell[0][k] : 0) + (i & 2 ? cell[1][k] : 0) + (i & 4 ? cell[2][k] : 0)));
+
+/* ---- Drawing. Balls and sticks are computed per pixel on the graphics card, so they stay sharp at any size. ---- */
+const HEAD = `#version 300 es
+precision highp float;
+uniform vec2 scale; uniform float reach;
+const vec3 LIGHT = normalize(vec3(-0.45, 0.65, 0.75));
+vec4 place(vec3 p) { return vec4(p.xy * scale, -p.z / (3.0 * reach), 1.0); }`;
+const SHADE = `
+uniform vec3 back; out vec4 result;
+void finish(vec3 colour, vec3 n, float z) {
+  float light = 0.34 + 0.72 * max(dot(n, LIGHT), 0.0);
+  float shine = pow(max(dot(n, normalize(LIGHT + vec3(0, 0, 1))), 0.0), 48.0);
+  vec3 c = colour * light * mix(0.45, 1.0, smoothstep(0.0, 0.45, n.z)) + 0.35 * shine;
+  float far = clamp(0.5 - 0.5 * z / reach, 0.0, 1.0);
+  result = vec4(mix(c, back, 0.62 * far * far), 1.0);
+  gl_FragDepth = 0.5 - z / (6.0 * reach);
+}`;
+const BALL_V = HEAD + `
+layout(location=0) in vec2 corner; layout(location=1) in vec4 ball; layout(location=2) in vec3 tint;
+out vec2 at; flat out vec4 b; flat out vec3 colour;
+void main() { at = corner; b = ball; colour = tint; gl_Position = place(vec3(ball.xy + corner * ball.w, ball.z)); }`;
+const BALL_F = HEAD + SHADE + `
+in vec2 at; flat in vec4 b; flat in vec3 colour;
+void main() {
+  float d = dot(at, at); if (d > 1.0) discard;
+  vec3 n = vec3(at, sqrt(1.0 - d));
+  finish(colour, n, b.z + b.w * n.z);
+}`;
+const STICK_V = HEAD + `
+layout(location=0) in vec2 corner; layout(location=1) in vec3 start; layout(location=2) in vec4 stop;
+layout(location=3) in vec3 tint1; layout(location=4) in vec3 tint2;
+out vec2 at; flat out vec3 p, axis; flat out vec4 size; flat out vec3 c1, c2; flat out vec2 along;
+void main() {
+  vec3 d = stop.xyz - start; float len = length(d); d /= len;
+  float flat_ = max(length(d.xy), 1e-3); vec2 u = length(d.xy) > 1e-3 ? d.xy / flat_ : vec2(1, 0);
+  float r = stop.w, pad = r * abs(d.z), run = len * flat_;
+  at = vec2(mix(-pad, run + pad, 0.5 * corner.x + 0.5), corner.y);
+  p = start; axis = d; size = vec4(len, r, flat_, 0); c1 = tint1; c2 = tint2; along = u;
+  gl_Position = place(vec3(start.xy + u * at.x + vec2(-u.y, u.x) * at.y * r, start.z));
+}`;
+const STICK_F = HEAD + SHADE + `
+in vec2 at; flat in vec3 p, axis; flat in vec4 size; flat in vec3 c1, c2; flat in vec2 along;
+void main() {
+  float s = at.y; if (abs(s) > 1.0) discard;
+  float c = sqrt(1.0 - s * s);
+  vec3 side = vec3(-along.y, along.x, 0), up = normalize(vec3(0, 0, 1) - axis * axis.z + vec3(1e-6 * along, 0));
+  float t = (at.x - size.y * c * dot(up.xy, along)) / size.z;
+  if (t < 0.0 || t > size.x) discard;
+  finish(t < 0.5 * size.x ? c1 : c2, side * s + up * c, p.z + axis.z * t + size.y * c * up.z);
+}`;
+let paint;
+function graphics() {
+  const gl = canvas.getContext('webgl2', {antialias: false, alpha: false, powerPreference: 'high-performance'});
+  if (!gl) return null;
+  const program = (v, f) => {
+    const p = gl.createProgram();
+    for (const [kind, text] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
+      const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    const u = n => gl.getUniformLocation(p, n);
+    return {p, scale: u('scale'), reach: u('reach'), back: u('back')};
+  };
+  const quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const shape = (prog, sizes) => {
+    const vao = gl.createVertexArray(), data = gl.createBuffer(), stride = sizes.reduce((a, b) => a + b, 0);
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, data);
+    let from = 0;
+    sizes.forEach((n, i) => {
+      gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, stride * 4, from * 4);
+      gl.vertexAttribDivisor(i + 1, 1); from += n;
+    });
+    return (values, scale) => {
+      gl.useProgram(prog.p); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, data);
+      gl.bufferData(gl.ARRAY_BUFFER, values, gl.DYNAMIC_DRAW);
+      gl.uniform2f(prog.scale, scale[0], scale[1]); gl.uniform1f(prog.reach, reach); gl.uniform3f(prog.back, ...BACK);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, values.length / stride);
+    };
+  };
+  const balls = shape(program(BALL_V, BALL_F), [4, 3]), sticks = shape(program(STICK_V, STICK_F), [3, 4, 3, 3]);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  return (w, h, k, pos, tints, box) => {
+    // Drawn at least twice as fine as shown, which smooths the outlines.
+    const fine = Math.min(3, Math.max(2, devicePixelRatio || 1));
+    const W = Math.round(w * fine), H = Math.round(h * fine);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    gl.viewport(0, 0, W, H); gl.clearColor(...BACK, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const scale = [2 * k / w, 2 * k / h], n = tints.length;
+    const b = new Float32Array(n * 7), s = new Float32Array((D.bonds.length + 12) * 13);
+    for (let i = 0; i < n; i++) b.set([pos[3*i], pos[3*i+1], pos[3*i+2], tints[i][3], tints[i][0], tints[i][1], tints[i][2]], 7*i);
+    D.bonds.forEach(([i, j], q) => s.set([pos[3*i], pos[3*i+1], pos[3*i+2], pos[3*j], pos[3*j+1], pos[3*j+2], BOND,
+      tints[i][0], tints[i][1], tints[i][2], tints[j][0], tints[j][1], tints[j][2]], 13*q));
+    EDGES.forEach(([i, j], q) => s.set([...box[i], ...box[j], EDGE, .72,.62,.86, .72,.62,.86], 13*(D.bonds.length + q)));
+    balls(b, scale); sticks(s, scale);
+  };
 }
-function size(c, g) {
-  const dpr = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;
-  if (c.width !== Math.round(w*dpr) || c.height !== Math.round(h*dpr)) { c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  return [w, h];
+/* Simpler drawing for browsers without WebGL. */
+function flat() {
+  const g = canvas.getContext('2d'), css = (t, f) => `rgb(${[0, 1, 2].map(i => Math.round(255 * (t[i]*f + BACK[i]*(1-f))))})`;
+  return (w, h, k, pos, tints, box) => {
+    const fine = Math.min(3, Math.max(2, devicePixelRatio || 1));
+    canvas.width = w * fine; canvas.height = h * fine; g.scale(fine, fine);
+    g.fillStyle = css(BACK, 1); g.fillRect(0, 0, w, h);
+    const X = x => w/2 + x*k, Y = y => h/2 - y*k, fog = z => 0.45 + 0.55 * Math.min(1, Math.max(0, (z/reach + 1) / 2));
+    const items = [];
+    tints.forEach((t, i) => items.push([pos[3*i+2], i, -1]));
+    for (const [i, j] of D.bonds) items.push([(pos[3*i+2] + pos[3*j+2]) / 2 - 0.05, i, j]);
+    items.sort((a, b) => a[0] - b[0]);
+    g.strokeStyle = '#8a76a3'; g.beginPath();
+    for (const [i, j] of EDGES) { g.moveTo(X(box[i][0]), Y(box[i][1])); g.lineTo(X(box[j][0]), Y(box[j][1])); }
+    g.stroke(); g.lineCap = 'round'; g.lineWidth = 2 * BOND * k;
+    for (const [z, i, j] of items) {
+      const x = X(pos[3*i]), y = Y(pos[3*i+1]);
+      if (j < 0) {
+        const r = tints[i][3] * k, f = g.createRadialGradient(x - r*.3, y - r*.35, r*.1, x, y, r);
+        f.addColorStop(0, css([1, 1, 1], fog(z))); f.addColorStop(.4, css(tints[i], fog(z))); f.addColorStop(1, css(tints[i], .5 * fog(z)));
+        g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      } else {
+        const u = X(pos[3*j]), v = Y(pos[3*j+1]), mx = (x+u)/2, my = (y+v)/2;
+        for (const [a, b, t] of [[x, y, tints[i]], [u, v, tints[j]]]) {
+          g.strokeStyle = css(t, .85 * fog(z)); g.beginPath(); g.moveTo(a, b); g.lineTo(mx, my); g.stroke();
+        }
+      }
+    }
+  };
+}
+try { paint = graphics(); } catch (e) { console.warn(e); }
+if (!paint && !canvas.getContext('2d')) { const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; }
+paint = paint || flat();
+canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+canvas.addEventListener('webglcontextrestored', () => { paint = graphics(); redraw(); });
+
+function turner(mid) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return (a, b, c) => {
+    const x = a-mid[0], y = b-mid[1], z = c-mid[2], u = cy*x + sy*z, v = -sy*x + cy*z;
+    return [u, cp*y - sp*v, sp*y + cp*v];
+  };
 }
 function draw() {
   waiting = false;
   if (!D) return;
-  const [w, h] = size(canvas, ctx), box3 = corners(cellOf(frame)), mid = [0, 1, 2].map(k => box3[7][k] / 2);
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const k = zoom * 0.56 * Math.min(w, h) / reach;
-  const turn = (a, b, c) => {
-    const x = a-mid[0], y = b-mid[1], z = c-mid[2], u = cy*x + sy*z, v = -sy*x + cy*z;
-    return [w/2 + u*k, h/2 - (cp*y - sp*v)*k, sp*y + cp*v];
-  };
-  const box = box3.map(p => turn(...p));
-  ctx.strokeStyle = '#8a76a3'; ctx.lineWidth = 1; ctx.beginPath();
-  for (const [a, b] of EDGES) { ctx.moveTo(box[a][0], box[a][1]); ctx.lineTo(box[b][0], box[b][1]); }
-  ctx.stroke();
-  const flat = D.frames[frame], n = D.symbols.length, pos = new Array(n), items = [];
-  for (let i = 0; i < n; i++) { pos[i] = turn(flat[3*i], flat[3*i+1], flat[3*i+2]); items.push([pos[i][2], i, -1]); }
-  for (const [a, b] of D.bonds) items.push([(pos[a][2] + pos[b][2]) / 2 - 0.05, a, b]);
-  items.sort((a, b) => a[0] - b[0]);
-  ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, 0.2*k);
-  for (const [z, a, b] of items) {
-    ctx.globalAlpha = 0.45 + 0.55 * Math.min(1, Math.max(0, (z/reach + 1) / 2));
-    const p = pos[a];
-    if (b >= 0) {
-      const q = pos[b], mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2;
-      for (const [e, s] of [[p, D.symbols[a]], [q, D.symbols[b]]]) {
-        ctx.strokeStyle = (COLOUR[s] || COLOUR.C)[0];
-        ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.lineTo(mx, my); ctx.stroke();
-      }
-    } else {
-      const s = D.symbols[a], r = Math.max(1.8, (COLOUR[s] || COLOUR.C)[1] * 0.8 * k);
-      ctx.drawImage(BALL[s] || BALL.C, p[0]-r, p[1]-r, 2*r, 2*r);
-    }
-  }
-  ctx.globalAlpha = 1;
-  if (D.mode === 'still') return;
-  const row = D.rows[frame];
-  slider.max = D.frames.length - 1; slider.value = frame;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const i = Math.min(Math.floor(at), D.frames.length - 1), j = Math.min(i + 1, D.frames.length - 1), f = at - i;
+  const cell = cellOf(i), box3 = corners(cell), mid = box3[7].map(v => v / 2), turn = turner(mid);
+  const A = D.frames[i], B = D.frames[j], pos = new Float32Array(A.length);
+  // Between two frames the atoms move in a straight line, which looks smooth.
+  for (let n = 0; n < A.length; n += 3)
+    pos.set(turn((A[n] + (B[n]-A[n])*f) / 100, (A[n+1] + (B[n+1]-A[n+1])*f) / 100, (A[n+2] + (B[n+2]-A[n+2])*f) / 100), n);
+  const k = zoom * Math.min(w / fit[0], h / fit[1]) * 0.44, box = box3.map(p => turn(...p));
+  paint(w, h, k, pos, D.tints, box);
+  [1, 2, 4].forEach((c, q) => {
+    const p = [0, 1, 2].map(x => (box[c][x] + box[0][x]) / 2), out = Math.hypot(p[0], p[1]) || 1, far = 1 + 14 / (out * k);
+    axes[q].textContent = 'abc'[q]; axes[q].style.left = w/2 + p[0]*far*k + 'px'; axes[q].style.top = h/2 - p[1]*far*k + 'px';
+  });
+  if (D.mode === 'still') { $('now').textContent = ''; return; }
+  const row = D.rows[Math.round(at)] || D.rows[i];
+  slider.max = D.frames.length - 1; slider.value = at;
   $('t').textContent = D.dynamics ? row[1].toFixed(2) + ' ps' : 'step ' + row[0];
   $('now').innerHTML = `<b>${D.dynamics ? row[1].toFixed(2) + ' ps' : 'Step ' + row[0]}</b>` +
     (D.dynamics ? `${Math.round(row[3])} K, target ${Math.round(row[5])} K` : `Largest force ${row[4].toFixed(3)} eV/Å`) +
@@ -102,8 +217,9 @@ function draw() {
   line($('b'), 2, '#f5c945');
 }
 function line(c, column, colour, target) {
-  const g = c.getContext('2d'), [w, h] = size(c, g), rows = D.rows, m = rows.length;
-  const x0 = 14, x1 = w - 58, y0 = 32, y1 = h - 12;
+  const g = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight, fine = Math.max(2, devicePixelRatio || 1);
+  c.width = w * fine; c.height = h * fine; g.scale(fine, fine);
+  const rows = D.rows, m = rows.length, x0 = 14, x1 = w - 58, y0 = 32, y1 = h - 12;
   let lo = Infinity, hi = -Infinity;
   for (const r of rows) for (const v of target ? [r[column], r[target]] : [r[column]]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
@@ -114,7 +230,8 @@ function line(c, column, colour, target) {
   };
   g.lineWidth = 1.2; if (target) path(target, '#a593bd', [4, 4]);
   g.lineWidth = 2; path(column, colour, []);
-  g.fillStyle = colour; g.beginPath(); g.arc(X(rows[frame]), Y(rows[frame][column]), 4, 0, 7); g.fill();
+  const r = rows[Math.round(at)] || rows[m-1];
+  g.fillStyle = colour; g.beginPath(); g.arc(X(r), Y(r[column]), 4, 0, 7); g.fill();
   g.fillStyle = '#cbbbe0'; g.font = '12px system-ui,sans-serif'; g.textBaseline = 'middle';
   const d = hi - lo > 20 ? 0 : hi - lo > 2 ? 1 : 3;
   g.fillText(hi.toFixed(d), x1 + 8, y0); g.fillText(lo.toFixed(d), x1 + 8, y1);
@@ -123,36 +240,52 @@ const redraw = () => { if (!waiting) { waiting = true; requestAnimationFrame(dra
 const setPlaying = v => { playing = v; play.textContent = v ? 'Pause' : live ? 'Go live' : 'Play'; };
 
 function show(scene) {
-  const fresh = !D || D.mode !== 'live' || D.title !== scene.title || D.symbols.length !== scene.symbols.length;
-  if (scene.mode === 'live' && !fresh) {
-    if (scene.rows[0][0] <= D.rows[D.rows.length-1][0]) D = scene;  // a new run
-    else {
-      D.frames.push(...scene.frames); D.rows.push(...scene.rows);
-      if (D.dynamics) D.cells = scene.cells; else D.cells.push(...scene.cells);
+  scene.frames = scene.frames.map(decode);
+  const same = D && D.mode === 'live' && D.title === scene.title && D.symbols.length === scene.symbols.length;
+  const grows = same && scene.mode === 'live' && scene.rows[0][0] > D.rows[D.rows.length-1][0];
+  const now = performance.now();
+  if (grows) {
+    rate = 0.8 * rate + 0.2 * Math.min(60, 1000 * scene.frames.length / Math.max(16, now - arrived));
+    D.frames.push(...scene.frames); D.rows.push(...scene.rows);
+    if (D.dynamics) D.cells = scene.cells; else D.cells.push(...scene.cells);
+  } else {
+    const turned = D && D.symbols.length === scene.symbols.length;
+    D = scene; D.tints = D.symbols.map(s => ATOM[s] || ATOM.C); at = 0; rate = 15;
+    const all = corners(cellOf(0)), mid = all[7].map(v => v/2);
+    reach = Math.max(...all.map(p => Math.hypot(p[0]-mid[0], p[1]-mid[1], p[2]-mid[2]))) + 1;
+    if (!turned || !fit[0]) {
+      const seen = all.map(p => turner(mid)(...p));
+      fit = [0, 1].map(x => Math.max(...seen.map(p => Math.abs(p[x]))) + 0.6);
     }
-  } else D = scene;
-  const starts = scene.mode === 'live' && !live;
+  }
+  arrived = now;
   live = scene.mode === 'live';
   canvas.setAttribute('aria-label', D.title);
-  const all = corners(cellOf(0)), mid = all[7].map(v => v/2);
-  reach = Math.max(...all.map(p => Math.hypot(p[0]-mid[0], p[1]-mid[1], p[2]-mid[2]))) + 1;
   $('bar').hidden = $('lines').hidden = D.frames.length < 2;
   $('la').textContent = D.dynamics ? 'Temperature (K)' : 'Largest force (eV/Å)';
   $('lb').textContent = innerWidth < 480 ? 'Energy (kJ/mol)' : 'Energy change (kJ/mol per molecule)';
-  if (fresh || starts) { frame = 0; setPlaying(live || !calm); }
-  if (scene.mode === 'done') { frame = calm ? D.frames.length - 1 : 0; setPlaying(!calm && D.frames.length > 1); }
-  frame = Math.min(frame, D.frames.length - 1);
+  if (!grows) setPlaying((live || !calm) && scene.mode !== 'still');
+  if (scene.mode === 'done' && D.frames.length > 1) {
+    // About a quarter of a picosecond per second.
+    const gap = D.rows[1][1] - D.rows[0][1];
+    rate = D.dynamics && gap > 0 ? Math.min(60, Math.max(6, 0.25 / gap)) : 10;
+    if (calm) at = D.frames.length - 1;
+  }
   redraw();
 }
-setInterval(() => {
-  if (!playing || drag || !D || D.frames.length < 2) return;
-  const last = D.frames.length - 1;
-  // Live: follow the newest frame, catching up smoothly. Afterwards: loop.
-  const next = live ? Math.min(last, frame + Math.max(1, Math.round((last - frame) / 6))) : (frame + 1) % D.frames.length;
-  if (next !== frame || live) { frame = next; redraw(); }
-}, 50);
-play.onclick = () => { setPlaying(!playing); if (playing && live) frame = D.frames.length - 1; redraw(); };
-slider.oninput = () => { setPlaying(false); frame = +slider.value; redraw(); };
+let before = 0;
+(function tick(now) {
+  const dt = Math.min(0.1, (now - before) / 1000 || 0); before = now;
+  if (playing && !drag && D && D.frames.length > 1) {
+    const last = D.frames.length - 1;
+    // Live: stay just behind the newest frame, faster when far behind. Afterwards: loop.
+    const next = live ? Math.min(last, at + dt * rate * Math.max(0.6, (last - at) / Math.max(2, rate * 0.4))) : at >= last ? 0 : Math.min(last, at + dt * rate);
+    if (next !== at) { at = next; redraw(); }
+  }
+  requestAnimationFrame(tick);
+})(0);
+play.onclick = () => { setPlaying(!playing); if (playing && live) at = D.frames.length - 1; redraw(); };
+slider.oninput = () => { setPlaying(false); at = +slider.value; redraw(); };
 canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
 canvas.onpointermove = e => {
   if (!drag) return;
@@ -163,7 +296,7 @@ canvas.onpointermove = e => {
 canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
 canvas.addEventListener('wheel', e => {
   if (!e.ctrlKey && !e.metaKey) return;
-  e.preventDefault(); zoom = Math.max(0.5, Math.min(5, zoom * Math.exp(-e.deltaY * 0.005))); redraw();
+  e.preventDefault(); zoom = Math.max(0.5, Math.min(6, zoom * Math.exp(-e.deltaY * 0.005))); redraw();
 }, {passive: false});
 addEventListener('message', e => { if (e.source === parent && e.data && e.data.frames) show(e.data); });
 new ResizeObserver(redraw).observe(canvas);

@@ -15,6 +15,7 @@ except ImportError:
     def gpu(fn):
         return fn
 
+import base64
 import contextvars
 import csv
 import html
@@ -52,11 +53,11 @@ UPLOAD = "Upload my own"
 SIZES = {"No repeat": 0.0, "9 Å": 9.0, "14 Å": 14.0, "20 Å": 20.0}
 VIEWER = (sim.HERE / "viewer.html").read_text(encoding="utf-8")
 INTRO = (
-    "Press Run and watch it move as it is computed. It starts on the CPU at once, and moves to a GPU when one is free."
+    "Press Run and watch it move as it is computed. Each run asks Hugging Face for a free GPU, which can take a moment."
 )
 WORK = Path(tempfile.gettempdir()) / "molcryst-lab"
 WORK.mkdir(exist_ok=True)
-RUN_GPU, RUN_CPU = 45.0, 120.0  # longest run on each, in seconds
+RUN_GPU, RUN_CPU = 45.0, 60.0  # longest run on each, in seconds
 KEEP_GPU = 20.0  # how long a GPU waits for the next setup of the same visitor
 VIOLET, PINK = "#57068c", "#c2255c"
 
@@ -75,7 +76,8 @@ def scene(pairs, note: str, mode: str, dynamics: bool) -> dict:
         "symbols": first.get_chemical_symbols(),
         # Molecules are whole, so a bond longer than 2.2 A here is one through the cell wall.
         "bonds": first.info["bonds"],
-        "frames": [np.round(f.positions, 2).ravel().tolist() for _, f in pairs],
+        # Hundredths of an angstrom as 16-bit integers: small, and finer than the eye can see.
+        "frames": [base64.b64encode(np.round(f.positions * 100).astype("<i2").tobytes()).decode() for _, f in pairs],
         "cells": [np.round(f.cell.array, 3).tolist() for _, f in (pairs if not dynamics else pairs[-1:])],
         # step, time (ps), energy change, temperature, largest force, target temperature
         "rows": [[r[0], round(r[1] / 1000, 4), round(r[2] - start, 3), round(r[3], 1), round(r[4], 4), r[5]] for r, _ in pairs],
@@ -88,7 +90,7 @@ def visible_bonds(atoms) -> list:
 
 def thin(pairs) -> list:
     """Large cells get fewer frames, to keep the page light. The download has them all."""
-    every = max(1, -(-len(pairs) // min(400, max(40, 120_000 // len(pairs[0][1])))))
+    every = max(1, -(-len(pairs) // min(400, max(100, 300_000 // len(pairs[0][1])))))
     return pairs[::every]
 
 
@@ -462,67 +464,70 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
     files = (model_file(name), tmace)
     gpu_files = (files[0], None if "no turbo on gpu" in CONVERTED else tmace)
     events: queue.Queue = queue.Queue()
+    start = time.monotonic()
     # Small tasks are quick on the CPU, so they do not use up the visitor's GPU runs.
-    wants_gpu = dynamics or (task != "energy" and len(atoms) > 150)
+    source = "gpu" if dynamics or (task != "energy" and len(atoms) > 150) else "cpu"
     session, cpu = SESSIONS.get(key), None
-    source = "gpu" if wants_gpu and session and session.run((gpu_files, atoms, name, task, options), events) else "cpu"
-    waiting = wants_gpu and source == "cpu"
+    job = (gpu_files, atoms, name, task, options)
+    waiting = False
     if source == "cpu":
         cpu = CpuRun((files, atoms, name, task, {**options, "budget": RUN_CPU}), events)
-    if waiting:
+    elif not (session and session.run(job, events)):  # no GPU kept from the last run
+        waiting = True
         SESSIONS[key] = session = GpuSession(gpu_files, task, events)
+        yield show(text=f"{size_text}Waiting for a GPU.")
 
-    start = time.monotonic()
     links, first_energy = visible_bonds(sim.make_whole(atoms)), None
-    state, step, engines, handover, note = atoms, 0, {}, (0, start), ""
+    step, engine, note = 0, "", ""
     finished = False
     try:
         while True:
             who, part = events.get()
             if who == "ready":
-                if source == "cpu" and session.run((gpu_files, state, name, task, {**options, "start_step": step}), events):
-                    cpu.stop()
-                    source, waiting, handover = "gpu", False, (step, time.monotonic())
+                waiting = False
+                start = time.monotonic()
+                if not session.run(job, events):
+                    raise RuntimeError("The GPU closed before the run began. Please try again.")
                 continue
             if who == "no gpu":
-                waiting = False
-                if source == "cpu":  # no GPU for this visitor: simply go on
-                    note = ("No GPU: your free GPU runs or time for today are used up, or none is free. "
-                            "The run goes on with the CPU, more slowly; a thinner cell goes faster.")
-                    yield show(text=f"{size_text}Running on the CPU with {engines.get('cpu', 'MACE')}. {note}{hint}")
-                    continue
                 if isinstance(part, FloatingPointError):
                     raise part
-                if not result.rows:
-                    raise gr.Error("The GPU stopped during the run. Please try again.", print_exception=False)
-                note = "The GPU stopped before the end of the run."
-                result.stopped_early = True
-                break
-            if who != source:  # what the CPU still had to say after the handover
+                if result.rows:
+                    note = "The GPU stopped before the end of the run."
+                    result.stopped_early = True
+                    break
+                waiting = False
+                note = f"**No GPU:** {str(part).rstrip('.')}."
+                if not tmace:
+                    raise RuntimeError(f"No GPU: {part}")
+                # Better a small crystal that moves than an error.
+                if dynamics:
+                    atoms = starting_atoms(name, choice, upload, "No repeat", task)
+                    links = visible_bonds(sim.make_whole(atoms))
+                    result.molecules = sim.count_molecules(atoms, compound)
+                    size_text = f"**{result.molecules} molecules, {len(atoms)} atoms.** "
+                    note += " This is a single unit cell on the CPU instead."
+                note += " Sign in to Hugging Face, or come back tomorrow, for more GPU runs."
+                source, start = "cpu", time.monotonic()
+                cpu = CpuRun((files, atoms, name, task, {**options, "budget": RUN_CPU}), events)
+                yield show(text=f"{size_text}{note}")
                 continue
             if isinstance(part, Exception):
                 raise part
             if isinstance(part, str):
-                engines[source] = part
-                where = "on a GPU" if source == "gpu" else "on the CPU"
-                text = f"{size_text}Running {where} with {part}."
-                if source == "gpu" and step:
-                    text += f" The CPU did the first {step} steps."
-                if waiting:
-                    text += " A GPU is on its way."
-                yield show(text=f"{text} {note}{hint}")
+                engine = f"{part} on {'a GPU' if source == 'gpu' else 'the CPU'}"
+                yield show(text=f"{size_text}Running with {engine}. {note}{hint}")
                 continue
             if sim.collect(result, part):
                 break
             pairs = [part[1:]] if isinstance(part, tuple) else part
-            (step, *_, target), state = pairs[-1]
-            options["temperature"] = target or temperature
+            step = pairs[-1][0][0]
             if first_energy is None:
                 first_energy = pairs[0][0][2]
             for _, frame in pairs:
                 frame.info.update(bonds=links, first_energy=first_energy)
-            # Send only the last few new frames; the full trajectory follows at the end.
-            yield show(scene(pairs[-4:], title, "live", dynamics))
+            # At most a dozen frames at a time; the full trajectory follows at the end.
+            yield show(scene(pairs[::-(-len(pairs) // 12)], title, "live", dynamics))
         finished = True
     except FloatingPointError as exc:
         raise gr.Error("The simulation became unstable. Relax the structure first, or lower the temperature.",
@@ -532,18 +537,15 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
     finally:
         if cpu:
             cpu.stop()
-        if session and (waiting or not finished):  # ended without the GPU, or the visitor left
+        if session and (waiting or not finished):  # the visitor left, or something failed
             ask(request, stop=True)
             session.close()
 
     result.seconds = time.monotonic() - start
     result.intact = sim.bonds(result.frames[-1]) == sim.bonds(atoms)
-    speed = max(0, step - handover[0]) / max(0.1, time.monotonic() - handover[1])
-    result.engine = f"{engines.get(source, 'MACE')} on {'a GPU' if source == 'gpu' else 'the CPU'}"
-    if source == "gpu" and handover[0]:
-        result.engine += f", after {handover[0]} steps on the CPU"
-    if task != "energy" and step - handover[0] > 5:
-        result.engine += f": {speed:.{0 if speed >= 10 else 1}f} steps per second"
+    result.engine = engine
+    if step > 5:
+        result.engine += f": {step / max(0.1, result.seconds):.0f} steps per second"
     result.engine += f". {note}"
     if name in WHY:
         result.engine += f" TurboMACE is not used for this compound ({WHY[name]})."
@@ -551,10 +553,9 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
         result.engine += (f" **The GPU stays yours for {KEEP_GPU:.0f} seconds:** change the setup and press Run "
                           "to use it again.")
     final = scene(thin(list(zip(result.rows, result.frames))), title, "done", dynamics)
-    for frame in result.frames:  # only the 3D view and the handover need these
+    for frame in result.frames:  # only the 3D view needs these
         frame.info.pop("bonds", None)
         frame.info.pop("first_energy", None)
-        frame.arrays.pop("momenta", None)
     # Show the full trajectory at once; the plots and files take a moment more.
     yield show(final, summary(result, task, steps, timestep, cell), running=False)
 
@@ -639,7 +640,6 @@ with gr.Blocks(title="MolCryst Lab") as demo:
         gr.Markdown(
             "Each model knows one compound, near the crystals it was trained on. It does not describe reactions, "
             "mixtures or isolated molecules, and short runs are for exploring, not for publication.\n\n"
-            "The acridine model was trained without stress data, so take its cell relaxations with care.\n\n"
             "Energies are potential energies. They do not include the thermal and entropy effects that decide "
             "which polymorph is stable at a given temperature.\n\n"
             "Please cite [MolCryst-MLIPs](https://doi.org/10.1021/acs.jctc.6c00735); for acridine, "

@@ -286,7 +286,6 @@ def _snapshot(atoms: Atoms, step: int, time_fs: float, molecules: int, target: f
     frame = Atoms(numbers=atoms.numbers, positions=atoms.positions, cell=atoms.cell, pbc=True)
     frame.info = {"step": step, "time_fs": time_fs, "energy_eV": float(e)}
     frame.arrays["forces"] = f.copy()
-    frame.set_momenta(atoms.get_momenta())  # so that another processor can take over from here
     row = (step, time_fs, e * EV_TO_KJMOL / molecules, float(atoms.get_temperature()),
            float(np.linalg.norm(f, axis=1).max()), target)
     return row, frame
@@ -302,14 +301,12 @@ def _read_control(path: str | None) -> dict:
 
 
 def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: float = 300.0, steps: int = 1000,
-         timestep: float = 0.5, budget: float = 45.0, control: str | None = None, pace: float = 0.1,
-         start_step: int = 0):
+         timestep: float = 0.5, budget: float = 45.0, control: str | None = None, pace: float = 0.1):
     """Run one task and yield results while it runs.
 
     Yields lists of new (row, frame) pairs about every `pace` seconds, then one dict
     that says how the run ended. When steps are slow it also yields ("peek", row, frame)
-    between two recorded frames, only to be shown. It stops cleanly when the time budget
-    is used up. With `start_step` it continues a run from the momenta of `atoms`.
+    between two recorded frames, only to be shown. It stops cleanly when the time budget is used up.
     """
     from ase.filters import FrechetCellFilter
     from ase.md.langevin import Langevin
@@ -328,23 +325,20 @@ def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: floa
         yield [_snapshot(atoms, 0, 0.0, n, 0.0)]
     elif task in ("relax", "relax_cell", "nvt"):
         if dynamics:
-            if not start_step:
-                MaxwellBoltzmannDistribution(atoms, temperature_K=temperature)
-                Stationary(atoms)
+            MaxwellBoltzmannDistribution(atoms, temperature_K=temperature)
+            Stationary(atoms)
             dyn = Langevin(atoms, timestep * units.fs, temperature_K=temperature, friction=0.01 / units.fs)
             # A frame every 5 fs or so looks smooth; long or large runs keep fewer.
             every = max(round(5 / timestep), -(-steps // min(400, 300_000 // len(atoms))))
         else:
             dyn = BFGS(FrechetCellFilter(atoms) if task == "relax_cell" else atoms, logfile=None)
             every = 1
-        dyn.nsteps = start_step
-        left = max(0, steps - start_step)
-        walk = dyn.irun(left) if dynamics else dyn.irun(fmax=0.01, steps=left)
+        walk = dyn.irun(steps) if dynamics else dyn.irun(fmax=0.01, steps=steps)
 
         new, sent, seen = [], time.monotonic(), {}
         for done in walk:
             step = dyn.nsteps
-            if (step % every == 0 or done) and not 0 < step == start_step:
+            if step % every == 0 or done:
                 new.append(_snapshot(atoms, step, step * timestep if dynamics else 0.0, n, temperature if dynamics else 0.0))
                 if not np.isfinite(new[-1][0][2]) or new[-1][0][3] > 5000:
                     raise FloatingPointError
@@ -352,7 +346,7 @@ def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: floa
             if now - sent > pace:
                 if new:
                     yield new
-                elif step != start_step:
+                elif step:
                     yield ("peek", *_snapshot(atoms, step, step * timestep if dynamics else 0.0, n, temperature if dynamics else 0.0))
                 new, sent = [], time.monotonic()
                 asked = _read_control(control)

@@ -14,18 +14,23 @@ function weight(x: number, half: number, width: number) {
 interface Molecule { x: number; y: number; angle: number; vx: number; vy: number; spin: number }
 
 /** Deterministic, so the drawing is the same on every visit. */
+const ROWS = (n: number) => Math.max(4, Math.round(Math.sqrt(n / 2.3)));
+
 function molecules(n: number): Molecule[] {
   let seed = 7;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  const cols = Math.round(n / 7);
-  return Array.from({ length: cols * 7 }, (_, i) => {
+  const rows = ROWS(n);
+  const cols = Math.ceil(n / rows);
+  // Spread any gap of an incomplete grid over the whole box.
+  return Array.from({ length: n }, (_, k) => {
+    const i = Math.floor((k * rows * cols) / n);
     const a = rand() * Math.PI * 2;
     return {
       x: -1 + (2 * ((i % cols) + 0.5 + (rand() - 0.5) * 0.7)) / cols,
-      y: 0.05 + (0.9 * (Math.floor(i / cols) + 0.5 + (rand() - 0.5) * 0.7)) / 7,
+      y: 0.05 + (0.9 * (Math.floor(i / cols) + 0.5 + (rand() - 0.5) * 0.7)) / rows,
       angle: rand() * Math.PI, vx: Math.cos(a) * 0.05, vy: Math.sin(a) * 0.12, spin: (rand() - 0.5) * 1.6,
     };
   });
@@ -36,7 +41,12 @@ export function HadressFigure() {
   const [width, setWidth] = useState(0.3);
   const [playing, setPlaying] = useState(false);
   const ref = useRef<HTMLCanvasElement>(null);
+  const [count, setCount] = useState(112);
   const mols = useRef<Molecule[]>(molecules(112));
+  const changeCount = (n: number) => {
+    setCount(n);
+    mols.current = molecules(n);
+  };
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -54,6 +64,8 @@ export function HadressFigure() {
       const boxH = h - 92;
       const X = (x: number) => ((x + 1) / 2) * w;
 
+      // Smaller drawings when there are many molecules, so that they do not overlap.
+      const radius = Math.max(1.8, Math.min(8, w / 130, 0.27 * Math.sqrt((w * boxH) / count)));
       for (let i = 0; i < w; i += 2) {
         const l = weight((i / w) * 2 - 1, half, width);
         ctx.fillStyle = `rgba(174,116,240,${0.3 * l})`;
@@ -70,7 +82,7 @@ export function HadressFigure() {
         }
         const l = weight(m.x, half, width);
         const [cx, cy] = [X(m.x), m.y * boxH];
-        const r = Math.max(4.5, Math.min(8, w / 130));
+        const r = radius;
         if (l < 1) {
           ctx.beginPath();
           ctx.arc(cx, cy, r * 1.45, 0, 7);
@@ -124,7 +136,7 @@ export function HadressFigure() {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [half, width, playing]);
+  }, [half, width, playing, count]);
 
   return (
     <figure>
@@ -137,6 +149,11 @@ export function HadressFigure() {
           {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           {playing ? 'Pause' : 'Let the molecules move'}
         </button>
+        <label className="flex items-center gap-3">
+          Molecules
+          <input type="range" min={20} max={600} step={10} value={count} onChange={(e) => changeCount(+e.target.value)} />
+          <output className="tabular-nums w-8">{count}</output>
+        </label>
         <label className="flex items-center gap-3">
           Reactive region
           <input type="range" min={0.05} max={0.5} step={0.01} value={half} onChange={(e) => setHalf(+e.target.value)} />
