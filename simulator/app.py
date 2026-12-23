@@ -234,4 +234,5 @@ with gr.Blocks(title="MolCryst Lab") as demo:
              concurrency_limit=1)
 
 if __name__ == "__main__":
-    demo.queue(max_size=20).launch(theme=THEME)
+    # Server-side rendering, on by default in Spaces, leaves this page blank there.
+    demo.queue(max_size=20).launch(theme=THEME, ssr_mode=False)

@@ -12,7 +12,8 @@ unit cell, keeps the lowest-energy frame of each cell, and writes
     structures/summary.csv   what was found, with cells and relative energies
 
 A frame is named after a CSD refcode when its cell matches a cell of Table S3 of
-the paper. Otherwise it is named by its size. Look at the files before you
+the paper. Acridine is not in that table: three forms are named from its own
+paper (arXiv:2610.37597) and the rest by their size. Look at the files before you
 publish them: delete, rename (the "label" field) or replace frames as you like.
 """
 
@@ -32,6 +33,8 @@ from sim import COMPOUNDS, REPO, STRUCTURES, StructureError, check, make_whole
 
 HERE = STRUCTURES.parent
 EV_TO_KJMOL = units.mol / units.kJ
+# Compounds whose crystals are all listed in Table S3 of the MolCryst paper.
+COMPLETE = {name for name in COMPOUNDS if name != "Acridine"}
 
 
 def differ(p, q) -> tuple[float, float]:
@@ -79,6 +82,27 @@ def frames(path):
                 yield atoms, energy
 
 
+def unique(loose: list[dict], kept: list[dict]) -> list[dict]:
+    """Drop stretched copies and doubled cells of crystals that are already kept."""
+    out: list[dict] = []
+    for e in sorted(loose, key=lambda e: (e["z"], e["e"])):
+        for old in [*kept, *out]:
+            ratio = e["cell"][:3] / old["cell"][:3]
+            angle = np.max(np.abs(e["cell"][3:] - old["cell"][3:]))
+            stretched = e["z"] == old["z"] and np.all(np.abs(ratio - 1) < 0.08) and angle < 4 and e["e"] > old["e"]
+            times = np.round(ratio)
+            doubled = e["z"] > old["z"] and times.prod() == e["z"] / old["z"] and np.all(
+                np.abs(ratio / times - 1) < 0.01) and angle < 1
+            if stretched or doubled:
+                print(f"  left out a {'larger copy' if doubled else 'stretched frame'} of "
+                      f"{old.get('label', 'the cell ' + ' x '.join(f'{x:.1f}' for x in old['cell'][:3]))}: "
+                      f"{e['z']} molecules, " + " x ".join(f"{x:.1f}" for x in e["cell"][:3]))
+                break
+        else:
+            out.append(e)
+    return out
+
+
 def pick(compound: str, paths) -> list[dict]:
     refs = references(compound)
     best: dict[str, dict] = {}
@@ -108,6 +132,11 @@ def pick(compound: str, paths) -> list[dict]:
                 loose.append(entry)
     if skipped:
         print(f"{compound}: skipped {skipped} frames that failed the checks (composition, cell or overlapping atoms)")
+    if compound in COMPLETE:
+        # Every crystal has a reference, so other cells are frames caught on the
+        # way to one of them: stretched, and far too high in energy to start from.
+        loose = []
+    loose = unique(loose, list(best.values()))
     for e in loose:
         a, b, c = e["cell"][:3]
         e["label"] = f"{e['z']} molecules, {a:.1f} x {b:.1f} x {c:.1f} Å"

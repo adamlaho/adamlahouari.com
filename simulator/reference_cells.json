@@ -778,5 +778,41 @@
 91.48,
 90.0
 ]
+},
+{
+"compound": "Acridine",
+"refcode": "Form II",
+"cell": [
+11.169,
+5.918,
+13.554,
+90,
+100.614,
+90
+]
+},
+{
+"compound": "Acridine",
+"refcode": "Form IV",
+"cell": [
+6.118,
+15.573,
+28.952,
+90,
+90,
+90
+]
+},
+{
+"compound": "Acridine",
+"refcode": "Form VIII",
+"cell": [
+12.601,
+13.868,
+11.737,
+90,
+116.978,
+90
+]
 }
 ]
