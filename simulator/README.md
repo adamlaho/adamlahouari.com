@@ -33,4 +33,4 @@ Paper: Lahouari et al., *J. Chem. Theory Comput.* 2026, 22, 8783-8796,
 | `sim.py` | Reading, checking and simulating structures |
 | `prepare_structures.py` | Run once: builds `structures/` from the MolCryst datasets |
 | `structures/*.xyz` | Starting structures, one file per compound |
-| `reference_cells.json` | Cells of Table S3 of the paper, used only to name the structures |
+| `reference_cells.json` | Known cells: Table S3 of the paper, and three forms of acridine |

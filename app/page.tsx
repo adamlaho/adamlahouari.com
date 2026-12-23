@@ -33,6 +33,9 @@ export default async function HomePage() {
         <p className="mt-8">
           <Link href="/simulate" className="btn btn-primary">Run a simulation of these crystals</Link>
         </p>
+        <p className="mt-4 text-sm text-field-muted">
+          Acridine has its own study: <Link href="/research/polymorphs#acridine" className="link">see its free energies</Link>.
+        </p>
       </Field>
 
       <Container className="py-14 md:py-20 grid md:grid-cols-[13rem_minmax(0,1fr)] gap-x-12 gap-y-8">

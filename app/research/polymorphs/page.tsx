@@ -63,7 +63,7 @@ export default function Page() {
         </div>
       </Section>
       <Field><TiFigure /></Field>
-      <Section title="Acridine">
+      <Section title="Acridine" id="acridine">
         <div className="reading">
           <p>
             <Link href="/publications/acridine-2026" className="link">Acridine</Link> puts the whole approach
