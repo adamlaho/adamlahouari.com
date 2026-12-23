@@ -4,3 +4,4 @@ ase==3.30.0
 h5py==3.16.0
 matplotlib>=3.9
 huggingface_hub
+turbomace[cuda12]==0.1.1

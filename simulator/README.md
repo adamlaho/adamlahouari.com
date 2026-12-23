@@ -31,6 +31,7 @@ Paper: Lahouari et al., *J. Chem. Theory Comput.* 2026, 22, 8783-8796,
 | --- | --- |
 | `app.py` | The interface |
 | `sim.py` | Reading, checking, repeating and simulating structures; radial distribution functions |
+| `worker.py` | Converts the models for [TurboMACE](https://github.com/SMTG-Bham/TurboMACE), checks them against mace-torch, and runs on the CPU |
 | `viewer.html` | The 3D view, with no outside library |
 | `prepare_structures.py` | Run once: builds `structures/` from the MolCryst datasets |
 | `structures/*.xyz` | Starting structures, one file per compound |

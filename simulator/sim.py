@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from collections import Counter
@@ -234,89 +235,146 @@ def rdf(frames: list[Atoms], largest: float = 10.0) -> dict:
 
 
 def calculator(model_path: str, device: str, dtype: str):
+    """The original mace-torch calculator: slower, and the reference for TurboMACE."""
     from mace.calculators import MACECalculator
 
     # "Default" is the head of a fine-tuned model; MACE falls back to the last one.
     return MACECalculator(model_paths=model_path, device=device, default_dtype=dtype, head="Default")
 
 
+def turbo_calculator(tmace_path: str, device: str, dtype: str):
+    """The same trained model run by TurboMACE (arXiv:2612.15932)."""
+    from turbomace import Program
+    from turbomace.ase import TurboMACECalculator
+
+    heads = Program.load(tmace_path).meta.get("heads") or []
+    head = ("Default" if "Default" in heads else heads[-1]) if len(heads) > 1 else None
+    return TurboMACECalculator(tmace_path, device=device, precision="fp32" if dtype == "float32" else "fp64", head=head)
+
+
+MAX_FORCE_ERROR = 2e-3  # eV/A; TurboMACE is not used if it differs from mace-torch by more
+
+
+def force_error(calc, reference: str) -> float:
+    """Largest difference from the mace-torch forces saved with the converted model."""
+    ref = np.load(reference)
+    atoms = Atoms(numbers=ref["numbers"], positions=ref["positions"], cell=ref["cell"], pbc=True)
+    atoms.calc = calc
+    return float(np.abs(atoms.get_forces() - ref["forces"]).max())
+
+
 @dataclass
 class Result:
     frames: list = field(default_factory=list)
-    rows: list = field(default_factory=list)  # step, time_fs, energy_kJmol, temperature_K, fmax
+    # step, time_fs, energy_kJmol per molecule, temperature_K, fmax, target temperature_K
+    rows: list = field(default_factory=list)
     molecules: int = 0
     intact: bool = True
-    stopped_early: bool = False
+    stopped_early: bool = False  # out of time, or not converged
+    stopped_by_user: bool = False
     seconds: float = 0.0
-
-    def record(self, atoms: Atoms, step: int, time_fs: float):
-        e, f = atoms.get_potential_energy(), atoms.get_forces()
-        frame = atoms.copy()
-        frame.calc = None
-        frame.info = {"step": step, "time_fs": time_fs, "energy_eV": float(e)}
-        frame.arrays["forces"] = f.copy()
-        self.frames.append(frame)
-        self.rows.append((
-            step, time_fs, e * EV_TO_KJMOL / self.molecules,
-            float(atoms.get_temperature()), float(np.linalg.norm(f, axis=1).max()),
-        ))
+    engine: str = ""
 
 
-class _OutOfTime(Exception):
-    pass
+def _snapshot(atoms: Atoms, step: int, time_fs: float, molecules: int, target: float):
+    e, f = atoms.get_potential_energy(), atoms.get_forces()
+    frame = Atoms(numbers=atoms.numbers, positions=atoms.positions, cell=atoms.cell, pbc=True)
+    frame.info = {"step": step, "time_fs": time_fs, "energy_eV": float(e)}
+    frame.arrays["forces"] = f.copy()
+    row = (step, time_fs, e * EV_TO_KJMOL / molecules, float(atoms.get_temperature()),
+           float(np.linalg.norm(f, axis=1).max()), target)
+    return row, frame
 
 
-def run(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: float = 300.0, steps: int = 1000,
-        timestep: float = 0.5, budget: float = 45.0) -> Result:
-    """Run one task and stop cleanly when the time budget is used up."""
+def _read_control(path: str | None) -> dict:
+    """What the visitor asked for during the run: a new temperature, or to stop."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, TypeError, ValueError):
+        return {}
+
+
+def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: float = 300.0, steps: int = 1000,
+         timestep: float = 0.5, budget: float = 45.0, control: str | None = None, pace: float = 0.1):
+    """Run one task and yield results while it runs.
+
+    Yields lists of new (row, frame) pairs about every `pace` seconds, then one dict
+    that says how the run ended. It stops cleanly when the time budget is used up.
+    """
     from ase.filters import FrechetCellFilter
     from ase.md.langevin import Langevin
     from ase.md.velocitydistribution import MaxwellBoltzmannDistribution, Stationary
     from ase.optimize import BFGS
 
     atoms = make_whole(atoms)
-    result = Result(molecules=count_molecules(atoms, compound))
+    n = count_molecules(atoms, compound)
     before = bonds(atoms)
     atoms.calc = calc
+    end = {"stopped_early": False, "stopped_by_user": False}
+    dynamics = task == "nvt"
     start = time.monotonic()
 
     if task == "energy":
-        result.record(atoms, 0, 0.0)
-    elif task in ("relax", "relax_cell"):
-        dyn = BFGS(FrechetCellFilter(atoms) if task == "relax_cell" else atoms, logfile=None)
+        yield [_snapshot(atoms, 0, 0.0, n, 0.0)]
+    elif task in ("relax", "relax_cell", "nvt"):
+        if dynamics:
+            MaxwellBoltzmannDistribution(atoms, temperature_K=temperature)
+            Stationary(atoms)
+            dyn = Langevin(atoms, timestep * units.fs, temperature_K=temperature, friction=0.01 / units.fs)
+            walk = dyn.irun(steps)
+            # A frame every 5 fs or so looks smooth; long or large runs keep fewer.
+            every = max(round(5 / timestep), -(-steps // min(400, 300_000 // len(atoms))))
+        else:
+            dyn = BFGS(FrechetCellFilter(atoms) if task == "relax_cell" else atoms, logfile=None)
+            walk, every = dyn.irun(fmax=0.01, steps=steps), 1
 
-        def log():
-            result.record(atoms, dyn.nsteps, 0.0)
-            if time.monotonic() - start > budget:
-                raise _OutOfTime
-
-        dyn.attach(log, interval=1)
-        try:
-            converged = dyn.run(fmax=0.01, steps=steps)
-            result.stopped_early = not converged
-        except _OutOfTime:
-            result.stopped_early = True
-    elif task == "nvt":
-        MaxwellBoltzmannDistribution(atoms, temperature_K=temperature)
-        Stationary(atoms)
-        dyn = Langevin(atoms, timestep * units.fs, temperature_K=temperature, friction=0.01 / units.fs)
-        every = max(1, steps // 100)
-
-        def log():
-            result.record(atoms, dyn.nsteps, dyn.nsteps * timestep)
-            if not np.isfinite(result.rows[-1][2]) or result.rows[-1][3] > 5000:
-                raise FloatingPointError
-            if time.monotonic() - start > budget:
-                raise _OutOfTime
-
-        dyn.attach(log, interval=every)
-        try:
-            dyn.run(steps)
-        except _OutOfTime:
-            result.stopped_early = True
+        new, sent, seen = [], time.monotonic(), {}
+        for done in walk:
+            step = dyn.nsteps
+            if step % every == 0 or done:
+                new.append(_snapshot(atoms, step, step * timestep if dynamics else 0.0, n, temperature if dynamics else 0.0))
+                if not np.isfinite(new[-1][0][2]) or new[-1][0][3] > 5000:
+                    raise FloatingPointError
+            now = time.monotonic()
+            if new and now - sent > pace:
+                yield new
+                new, sent = [], now
+                asked = _read_control(control)
+                if asked.get("stop"):
+                    end["stopped_by_user"] = True
+                    break
+                if dynamics and asked != seen and "temperature" in asked:
+                    seen, temperature = asked, float(np.clip(asked["temperature"], 10, 500))
+                    dyn.set_temperature(temperature_K=temperature)
+            if now - start > budget:
+                end["stopped_early"] = not done
+                break
+        else:
+            end["stopped_early"] = not done
+        if new:
+            yield new
     else:
         raise ValueError(task)
 
-    result.seconds = time.monotonic() - start
-    result.intact = bonds(atoms) == before
+    yield {**end, "seconds": time.monotonic() - start, "intact": bonds(atoms) == before}
+
+
+def collect(result: Result, part) -> bool:
+    """Add one item from `live` to a result. True when the run has ended."""
+    if isinstance(part, dict):
+        for key, value in part.items():
+            setattr(result, key, value)
+        return True
+    for row, frame in part:
+        result.rows.append(row)
+        result.frames.append(frame)
+    return False
+
+
+def run(atoms: Atoms, compound: Compound, calc, task: str, **options) -> Result:
+    """Run one task to the end."""
+    result = Result(molecules=count_molecules(atoms, compound))
+    for part in live(atoms, compound, calc, task, **options):
+        collect(result, part)
     return result

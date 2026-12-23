@@ -44,6 +44,11 @@ export default async function Page() {
             OVITO.
           </p>
           <p>
+            The motion appears while it is being computed, and you can heat or cool the crystal during the run.
+            The models are run with <a href="https://arxiv.org/abs/2612.15932" className="link">TurboMACE</a>, whose
+            forces are checked against the original MACE code.
+          </p>
+          <p>
             GPU time is shared and free, so each visitor gets a small amount per day. For more,{' '}
             <Ext href={SIMULATOR.page}>open it on Hugging Face</Ext> and sign in there.
           </p>
