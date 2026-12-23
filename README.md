@@ -125,11 +125,12 @@ cd simulator
 pip install h5py ase numpy huggingface_hub
 python prepare_structures.py          # writes structures/*.xyz; look at them in OVITO
 hf auth login                         # needs a token with write access
-hf repos create adamlaho/molcryst-lab --type space --space-sdk gradio --exist-ok
+hf repos create adamlaho/molcryst-lab --type space --space-sdk gradio --flavor zero-a10g --exist-ok
 hf upload adamlaho/molcryst-lab . . --type space --exclude "**/__pycache__/**"
 ```
 
-Then choose ZeroGPU under Settings > Hardware on the Space. The page checks
+The ZeroGPU flavor matters: free accounts cannot create a Gradio Space on the
+default CPU hardware. The page checks
 every five minutes whether the Space is up, and shows local instructions if not.
 
 ## Known gaps
