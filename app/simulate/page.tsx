@@ -38,18 +38,20 @@ export default async function Page() {
       <Section title="How it works">
         <div className="reading">
           <p>
-            The calculation runs on a GPU at Hugging Face, with the models of{' '}
+            The calculation runs at Hugging Face, with the models of{' '}
             <Link href="/software/molcryst" className="link">MolCryst</Link>. You can start from a structure of the
             training data or upload a crystal of the same compound, then download the trajectory and open it in
             OVITO.
           </p>
           <p>
-            The motion appears while it is being computed, and you can heat or cool the crystal during the run.
-            The models are run with <a href="https://arxiv.org/abs/2612.15932" className="link">TurboMACE</a>, whose
-            forces are checked against the original MACE code.
+            The simulation starts at once on an ordinary processor and moves to a GPU when one is free. You see the
+            motion while it is being computed, and you can heat or cool the crystal during the run. The models are
+            run with <a href="https://arxiv.org/abs/2612.15932" className="link">TurboMACE</a>, whose forces are
+            checked against the original MACE code.
           </p>
           <p>
-            GPU time is shared and free, so each visitor gets a small amount per day. For more,{' '}
+            GPUs are shared and free, so each visitor can use one only a few times per day; after that, runs stay on
+            the slower processor. For more,{' '}
             <Ext href={SIMULATOR.page}>open it on Hugging Face</Ext> and sign in there.
           </p>
         </div>

@@ -4,38 +4,29 @@ from __future__ import annotations
 
 
 
-def seconds(files, atoms, name, task, *_):
-    """GPU time to reserve. Visitors have a daily allowance, so ask for little."""
-    return 20 if task == "energy" else 60
+GPU_SECONDS = 75  # one booking; it can serve several runs
 
 
 try:
     import spaces  # ZeroGPU; must be imported before torch
-    from spaces.zero.errors import ZeroGPUClientError, ZeroGPUTaskAborted, ZeroGPUTaskException
 
-    gpu = spaces.GPU(duration=seconds)
+    gpu = spaces.GPU(duration=GPU_SECONDS)
 except ImportError:
-    class ZeroGPUClientError(Exception):
-        """Stands in for the ZeroGPU errors when the app runs elsewhere."""
-
-    class ZeroGPUTaskAborted(ZeroGPUClientError):
-        pass
-
-    class ZeroGPUTaskException(ZeroGPUClientError):
-        pass
-
     def gpu(fn):
         return fn
 
+import contextvars
 import csv
 import html
 import json
 import os
 import pickle
+import queue
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
@@ -61,13 +52,12 @@ UPLOAD = "Upload my own"
 SIZES = {"No repeat": 0.0, "9 Å": 9.0, "14 Å": 14.0, "20 Å": 20.0}
 VIEWER = (sim.HERE / "viewer.html").read_text(encoding="utf-8")
 INTRO = (
-    "Press Run and watch it move as it is computed. A run lasts up to 45 seconds. "
-    "Sign in to Hugging Face for more GPU time; without any left, a smaller crystal runs on the CPU."
+    "Press Run and watch it move as it is computed. It starts on the CPU at once, and moves to a GPU when one is free."
 )
 WORK = Path(tempfile.gettempdir()) / "molcryst-lab"
 WORK.mkdir(exist_ok=True)
-SECONDS_GPU, SECONDS_CPU = 45.0, 60.0
-CPU_CELL = "9 Å"  # cell thickness used on the CPU
+RUN_GPU, RUN_CPU = 45.0, 120.0  # longest run on each, in seconds
+KEEP_GPU = 20.0  # how long a GPU waits for the next setup of the same visitor
 VIOLET, PINK = "#57068c", "#c2255c"
 
 plt.rcParams.update({
@@ -189,15 +179,14 @@ def plots(result: sim.Result, task: str):
 def summary(result: sim.Result, task: str, steps: int, timestep: float, start_cell) -> str:
     first, last = result.rows[0], result.rows[-1]
     n = len(result.frames[0])
-    lines = [f"**{result.molecules} molecules, {n} atoms**, finished in {result.seconds:.0f} s with {result.engine}."]
+    lines = [f"**{result.molecules} molecules, {n} atoms**, finished in {result.seconds:.0f} s. {result.engine}"]
     if task == "energy":
         lines.append(f"Energy: {last[2]:.2f} kJ/mol per molecule, on the energy scale of the model. "
                      f"Largest force: {last[4]:.3f} eV/Å.")
     elif task == "nvt":
         half = np.array(result.rows)[len(result.rows) // 2:]
         lines.append(f"{last[1] / 1000:.2f} ps in steps of {timestep} fs. "
-                     f"Mean temperature in the second half: {half[:, 3].mean():.0f} K. "
-                     f"Speed: {last[0] / max(result.seconds, 0.1):.0f} steps per second.")
+                     f"Mean temperature in the second half: {half[:, 3].mean():.0f} K.")
         if len(set(half[:, 5])) > 1:
             lines.append("The target temperature changed in the second half, so the RDF mixes temperatures.")
         if result.stopped_by_user:
@@ -244,32 +233,139 @@ def gpu_calculator(files, dtype):
 
 
 @gpu
-def compute(files, atoms, name, task, options):
-    """The only part that needs a GPU. Yields results while it runs."""
-    # Dynamics in single precision for speed; energies and relaxations in double.
-    calc, engine = gpu_calculator(files, "float32" if task == "nvt" else "float64")
-    yield f"{engine} on a GPU"
-    yield from sim.live(atoms, sim.COMPOUNDS[name], calc, task, budget=SECONDS_GPU, **options)
+def gpu_session(files, task):
+    """One GPU booking. Prepares the model, then runs the jobs sent to it until it is closed.
+
+    Changing the setup and running again can so reuse the GPU: Hugging Face limits
+    how many times a day a visitor may ask for one.
+    """
+    began = time.monotonic()
+    dtype = lambda t: "float32" if t == "nvt" else "float64"  # single precision for dynamics, for speed
+    gpu_calculator(files, dtype(task))
+    job = yield time.monotonic() - began
+    while job is not None:
+        files, atoms, name, task, options = job
+        calc, engine = gpu_calculator(files, dtype(task))
+        yield engine
+        yield from sim.live(atoms, sim.COMPOUNDS[name], calc, task, **options)
+        job = yield None
 
 
-def compute_cpu(tmace, atoms, name, task, options):
-    """The same run on the processor, in its own process."""
-    with subprocess.Popen([sys.executable, str(sim.HERE / "worker.py"), "run"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as job:
+class GpuSession:
+    """Drives a GPU booking from its own thread, so that the visitor never waits for it.
+
+    Sends ("gpu", part) to the queue of the run, and ("ready", None) or ("no gpu", error) once.
+    """
+
+    def __init__(self, files, task, events):
+        self.files, self.events = files, events
+        self.jobs: queue.Queue = queue.Queue()
+        self.state, self.deadline = "waiting", 0.0
+        self.lock = threading.Lock()
+        # The visitor's identity, needed to book a GPU, travels in the context.
+        context = contextvars.copy_context()
+        threading.Thread(target=context.run, args=(self._drive, task), daemon=True).start()
+
+    def _drive(self, task):
+        session = None
         try:
-            pickle.dump((tmace, atoms, name, task, {**options, "budget": SECONDS_CPU}), job.stdin)
-            job.stdin.close()
-            yield "TurboMACE on the CPU"
-            while True:
-                part = pickle.load(job.stdout)
-                if isinstance(part, Exception):
-                    raise part
-                yield part
-                if isinstance(part, dict):
+            session = gpu_session(self.files, task)
+            used = next(session)
+            self.deadline = time.monotonic() + GPU_SECONDS - used
+            with self.lock:
+                if self.state == "closed":
                     return
-        except EOFError as exc:
-            raise RuntimeError("The CPU run ended without a result.") from exc
+                self.state = "ready"
+            self.events.put(("ready", None))
+            while (job := self._next_job()) is not None:
+                part = session.send(job)
+                while part is not None:
+                    self.events.put(("gpu", part))
+                    part = next(session)
+        except Exception as exc:
+            exc = getattr(exc, "exception", exc)  # the error inside a ZeroGPU task
+            print(f"GPU: {exc!r}", flush=True)
+            if self.state == "waiting" and type(exc).__name__ == "ZeroGPUTaskAborted" and self.files[1]:
+                CONVERTED["no turbo on gpu"] = "the GPU process stopped"
+            self.events.put(("no gpu", exc))
         finally:
-            job.kill()
+            with self.lock:
+                self.state = "closed"
+            if session is not None:
+                session.close()
+
+    def _next_job(self):
+        try:
+            return self.jobs.get(timeout=max(0.1, min(KEEP_GPU, self.left())))
+        except queue.Empty:
+            with self.lock:  # a job may have arrived just now
+                if self.jobs.empty():
+                    self.state = "closed"
+                    return None
+            return self.jobs.get()
+
+    def left(self) -> float:
+        return self.deadline - time.monotonic() - 4
+
+    def run(self, job, events) -> bool:
+        """Start a job on this GPU, if it is still open and has time for it."""
+        with self.lock:
+            if self.state != "ready" or self.left() < 12:
+                return False
+            self.events = events
+            files, atoms, name, task, options = job
+            self.jobs.put((files, atoms, name, task, {**options, "budget": min(RUN_GPU, self.left())}))
+            return True
+
+    def close(self):
+        with self.lock:
+            self.state = "closed"
+        self.jobs.put(None)
+
+
+SESSIONS: dict[str, GpuSession] = {}
+
+
+def processors() -> int:
+    """CPU cores this app may use, which can be fewer than the machine has."""
+    n = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    try:
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        n = min(n, max(1, round(int(quota) / int(period))))
+    except (OSError, ValueError):
+        pass
+    return min(n, 16)
+
+
+class CpuRun:
+    """A run on the processor, in its own process. Sends ("cpu", part) to the queue of the run."""
+
+    def __init__(self, job, events):
+        env = {**os.environ, "OMP_NUM_THREADS": str(processors())}
+        self.stopped = False
+        self.process = subprocess.Popen([sys.executable, str(sim.HERE / "worker.py"), "run"], env=env,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        threading.Thread(target=self._read, args=(job, events), daemon=True).start()
+
+    def _read(self, job, events):
+        try:
+            with self.process as process:
+                pickle.dump(job, process.stdin)
+                process.stdin.close()
+                while True:
+                    part = pickle.load(process.stdout)
+                    if self.stopped:
+                        return
+                    events.put(("cpu", part))
+                    if isinstance(part, (dict, Exception)):
+                        return
+        except Exception as exc:
+            if not self.stopped:
+                events.put(("cpu", RuntimeError(f"The CPU run stopped: {exc!r}")))
+
+    def stop(self):
+        self.stopped = True
+        self.process.kill()
 
 
 def model_file(name: str) -> str:
@@ -280,6 +376,7 @@ def model_file(name: str) -> str:
 
 CONVERTING = {name: threading.Lock() for name in sim.COMPOUNDS}
 CONVERTED: dict = {}
+WHY: dict = {}  # why a model could not be converted
 
 
 def turbo_file(name: str, atoms) -> str | None:
@@ -289,8 +386,12 @@ def turbo_file(name: str, atoms) -> str | None:
             stem = sim.COMPOUNDS[name].model
             structure, out = WORK / f"{stem}_check.xyz", WORK / f"{stem}.tmace"
             write(structure, atoms, format="extxyz")
-            job = subprocess.run([sys.executable, str(sim.HERE / "worker.py"), "export", model_file(name), str(structure), str(out)])
+            job = subprocess.run([sys.executable, str(sim.HERE / "worker.py"), "export", model_file(name), str(structure), str(out)],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            print(job.stdout, flush=True)
             CONVERTED[name] = str(out) if job.returncode == 0 else None
+            if job.returncode:
+                WHY[name] = (job.stdout.strip().splitlines() or [f"exit code {job.returncode}"])[-1][:300]
         return CONVERTED[name]
 
 
@@ -326,93 +427,136 @@ def stop(request: gr.Request):
     ask(request, stop=True)
 
 
-def stream(name, atoms, task, options, make_cpu_atoms):
-    """Run on a GPU, or on the CPU when the visitor has no GPU time left. Yields (atoms, part)."""
-    checked = next((sim.load_structure(name, x) for x in sim.list_structures(name)[:1]), None)
-    tmace = turbo_file(name, checked if checked is not None else make_cpu_atoms("No repeat"))
-    use = tmace if CONVERTED.get("gpu", True) else None
-    started = False
-    try:
-        try:
-            for part in compute((model_file(name), use), atoms, name, task, options):
-                started = started or isinstance(part, list)
-                yield atoms, part
-            return
-        except ZeroGPUTaskAborted:
-            if started or not use:
-                raise
-            # The GPU process died before the first result: do without TurboMACE there from now on.
-            print("GPU process aborted; using mace-torch on the GPU from now on", flush=True)
-            CONVERTED["gpu"] = False
-            for part in compute((model_file(name), None), atoms, name, task, options):
-                yield atoms, part
-            return
-    except ZeroGPUTaskException as exc:
-        raise getattr(exc, "exception", exc) from exc
-    except ZeroGPUTaskAborted as exc:
-        raise gr.Error("The GPU stopped during the run. Please try again.", print_exception=False) from exc
-    except ZeroGPUClientError as exc:
-        if not tmace:
-            raise
-        print(f"No GPU for this visitor ({exc}); running on the CPU", flush=True)
-    small = make_cpu_atoms(CPU_CELL)
-    for part in compute_cpu(tmace, small, name, task, options):
-        yield small, part
-
-
 def simulate(name, choice, upload, task_label, temperature, steps, timestep, size, pair, inside, request: gr.Request):
     keep = gr.update()
-    controls = lambda running: (gr.update(interactive=not running), gr.update(visible=running))
-    try:
-        compound = sim.COMPOUNDS[name]
-        task = TASKS[task_label]
-        dynamics = task == "nvt"
-        atoms = starting_atoms(name, choice, upload, size, task)
-        # The sliders set these limits too; the API must respect them as well.
-        temperature = float(np.clip(temperature, 10, 500))
-        steps = int(np.clip(steps, 10, 20000)) if dynamics else 300
-        timestep = float(np.clip(timestep, 0.25, 1.0))
-        control = control_file(request)
-        Path(control).unlink(missing_ok=True)
-        options = {"temperature": temperature, "steps": steps, "timestep": timestep, "control": control}
-        # The same starting structure with a thinner cell, for the CPU.
-        smaller = lambda width: starting_atoms(name, choice, upload, min(size, width, key=SIZES.get), task)
-        title = f"{name}, {task_label.lower()}"
 
-        yield (keep, "Getting a GPU and loading the model. The first run of each compound takes longer.",
-               gr.update(visible=False), gr.update(visible=False), None, gr.update(visible=False), keep, gr.update(visible=False), *controls(True))
-        result, links, start_energy = None, None, 0.0
-        for atoms, part in stream(name, atoms, task, options, smaller):
+    def show(feed=keep, text=keep, running=True):
+        return feed, text, keep, keep, keep, keep, keep, keep, gr.update(interactive=not running), gr.update(visible=running)
+
+    compound = sim.COMPOUNDS[name]
+    task = TASKS[task_label]
+    dynamics = task == "nvt"
+    try:
+        atoms = starting_atoms(name, choice, upload, size, task)
+        first = next((sim.load_structure(name, x) for x in sim.list_structures(name)[:1]), None)
+        first = starting_atoms(name, choice, upload, "No repeat", task) if first is None else first
+    except sim.StructureError as exc:
+        raise gr.Error(str(exc), print_exception=False) from exc
+    # The sliders set these limits too; the API must respect them as well.
+    temperature = float(np.clip(temperature, 10, 500))
+    steps = int(np.clip(steps, 10, 20000)) if dynamics else 300
+    timestep = float(np.clip(timestep, 0.25, 1.0))
+    key = control_file(request)
+    Path(key).unlink(missing_ok=True)
+    options = {"temperature": temperature, "steps": steps, "timestep": timestep, "control": key}
+    title = f"{name}, {task_label.lower()}"
+    cell = atoms.cell.copy()
+    result = sim.Result(molecules=sim.count_molecules(atoms, compound))
+    size_text = f"**{result.molecules} molecules, {len(atoms)} atoms.** "
+    hint = "\n\nMove the temperature slider to heat or cool the crystal while it runs." if dynamics else ""
+
+    yield (keep, size_text + "Loading the model.", gr.update(visible=False), gr.update(visible=False), None,
+           gr.update(visible=False), keep, gr.update(visible=False), gr.update(interactive=False), gr.update(visible=True))
+
+    tmace = turbo_file(name, first)
+    files = (model_file(name), tmace)
+    gpu_files = (files[0], None if "no turbo on gpu" in CONVERTED else tmace)
+    events: queue.Queue = queue.Queue()
+    # Small tasks are quick on the CPU, so they do not use up the visitor's GPU runs.
+    wants_gpu = dynamics or (task != "energy" and len(atoms) > 150)
+    session, cpu = SESSIONS.get(key), None
+    source = "gpu" if wants_gpu and session and session.run((gpu_files, atoms, name, task, options), events) else "cpu"
+    waiting = wants_gpu and source == "cpu"
+    if source == "cpu":
+        cpu = CpuRun((files, atoms, name, task, {**options, "budget": RUN_CPU}), events)
+    if waiting:
+        SESSIONS[key] = session = GpuSession(gpu_files, task, events)
+
+    start = time.monotonic()
+    links, first_energy = visible_bonds(sim.make_whole(atoms)), None
+    state, step, engines, handover, note = atoms, 0, {}, (0, start), ""
+    finished = False
+    try:
+        while True:
+            who, part = events.get()
+            if who == "ready":
+                if source == "cpu" and session.run((gpu_files, state, name, task, {**options, "start_step": step}), events):
+                    cpu.stop()
+                    source, waiting, handover = "gpu", False, (step, time.monotonic())
+                continue
+            if who == "no gpu":
+                waiting = False
+                if source == "cpu":  # no GPU for this visitor: simply go on
+                    note = ("No GPU: your free GPU runs or time for today are used up, or none is free. "
+                            "The run goes on with the CPU, more slowly; a thinner cell goes faster.")
+                    yield show(text=f"{size_text}Running on the CPU with {engines.get('cpu', 'MACE')}. {note}{hint}")
+                    continue
+                if isinstance(part, FloatingPointError):
+                    raise part
+                if not result.rows:
+                    raise gr.Error("The GPU stopped during the run. Please try again.", print_exception=False)
+                note = "The GPU stopped before the end of the run."
+                result.stopped_early = True
+                break
+            if who != source:  # what the CPU still had to say after the handover
+                continue
+            if isinstance(part, Exception):
+                raise part
             if isinstance(part, str):
-                cell = atoms.cell.copy()
-                result = sim.Result(molecules=sim.count_molecules(atoms, compound), engine=part)
-                text = f"**{result.molecules} molecules, {len(atoms)} atoms.** Running with {part}."
-                if part.endswith("CPU"):
-                    text += (" You have no free GPU time left, so this is a smaller crystal, at a lower speed. "
-                             "Sign in to Hugging Face for more GPU time.")
-                if dynamics:
-                    text += "\n\nMove the temperature slider to heat or cool the crystal while it runs."
-                yield keep, text, keep, keep, keep, keep, keep, keep, *controls(True)
+                engines[source] = part
+                where = "on a GPU" if source == "gpu" else "on the CPU"
+                text = f"{size_text}Running {where} with {part}."
+                if source == "gpu" and step:
+                    text += f" The CPU did the first {step} steps."
+                if waiting:
+                    text += " A GPU is on its way."
+                yield show(text=f"{text} {note}{hint}")
                 continue
             if sim.collect(result, part):
                 break
-            if links is None:
-                links, start_energy = visible_bonds(result.frames[0]), result.rows[0][2]
-            for _, frame in part:
-                frame.info.update(bonds=links, first_energy=start_energy)
+            pairs = [part[1:]] if isinstance(part, tuple) else part
+            (step, *_, target), state = pairs[-1]
+            options["temperature"] = target or temperature
+            if first_energy is None:
+                first_energy = pairs[0][0][2]
+            for _, frame in pairs:
+                frame.info.update(bonds=links, first_energy=first_energy)
             # Send only the last few new frames; the full trajectory follows at the end.
-            yield scene(part[-4:], title, "live", dynamics), keep, keep, keep, keep, keep, keep, keep, *controls(True)
-    except sim.StructureError as exc:
-        raise gr.Error(str(exc), print_exception=False) from exc
+            yield show(scene(pairs[-4:], title, "live", dynamics))
+        finished = True
     except FloatingPointError as exc:
         raise gr.Error("The simulation became unstable. Relax the structure first, or lower the temperature.",
                        print_exception=False) from exc
+    except RuntimeError as exc:
+        raise gr.Error(f"The run stopped. {exc}", print_exception=False) from exc
+    finally:
+        if cpu:
+            cpu.stop()
+        if session and (waiting or not finished):  # ended without the GPU, or the visitor left
+            ask(request, stop=True)
+            session.close()
+
+    result.seconds = time.monotonic() - start
+    result.intact = sim.bonds(result.frames[-1]) == sim.bonds(atoms)
+    speed = max(0, step - handover[0]) / max(0.1, time.monotonic() - handover[1])
+    result.engine = f"{engines.get(source, 'MACE')} on {'a GPU' if source == 'gpu' else 'the CPU'}"
+    if source == "gpu" and handover[0]:
+        result.engine += f", after {handover[0]} steps on the CPU"
+    if task != "energy" and step - handover[0] > 5:
+        result.engine += f": {speed:.{0 if speed >= 10 else 1}f} steps per second"
+    result.engine += f". {note}"
+    if name in WHY:
+        result.engine += f" TurboMACE is not used for this compound ({WHY[name]})."
+    if source == "gpu" and session.left() > 15:
+        result.engine += (f" **The GPU stays yours for {KEEP_GPU:.0f} seconds:** change the setup and press Run "
+                          "to use it again.")
     final = scene(thin(list(zip(result.rows, result.frames))), title, "done", dynamics)
-    for frame in result.frames:  # only the 3D view needs these
+    for frame in result.frames:  # only the 3D view and the handover need these
         frame.info.pop("bonds", None)
         frame.info.pop("first_energy", None)
+        frame.arrays.pop("momenta", None)
     # Show the full trajectory at once; the plots and files take a moment more.
-    yield final, summary(result, task, steps, timestep, cell), keep, keep, keep, keep, keep, keep, *controls(False)
+    yield show(final, summary(result, task, steps, timestep, cell), running=False)
 
     folder = Path(tempfile.mkdtemp())
     stem = f"{compound.model}_{task}"
@@ -445,7 +589,7 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
     pair = pair if pair in choices else sim.CENTRES
     yield (keep, keep, gr.update(value=fig, visible=fig is not None), gr.update(value=files, visible=True),
            data, gr.update(visible=data is not None), gr.update(choices=choices, value=pair), rdf_plot(data, pair, inside),
-           *controls(False))
+           gr.update(interactive=True), gr.update(visible=False))
     if fig is not None:
         plt.close(fig)
 
@@ -515,7 +659,7 @@ with gr.Blocks(title="MolCryst Lab") as demo:
     halt.click(stop, None, None, queue=False, show_progress="hidden")
     go.click(simulate, [name, choice, upload, task, temperature, steps, timestep, size, pair, inside],
              [feed, text, plot, files, rdf_state, rdf_box, pair, rdf_fig, go, halt],
-             concurrency_limit=2, show_progress="hidden").failure(
+             concurrency_limit=4, show_progress="hidden").failure(
         lambda: (gr.update(interactive=True), gr.update(visible=False)), None, [go, halt], show_progress="hidden")
 
 if __name__ == "__main__":

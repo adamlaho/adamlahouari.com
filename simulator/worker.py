@@ -38,14 +38,23 @@ def export(model: str, structure: str, out: str) -> None:
 
 def run() -> None:
     out, sys.stdout = sys.stdout.buffer, sys.stderr
-    path, atoms, name, task, options = pickle.load(sys.stdin.buffer)
-    calc = sim.turbo_calculator(path, "cpu", "float32" if task == "nvt" else "float64")
+    (model, tmace), atoms, name, task, options = pickle.load(sys.stdin.buffer)
+    dtype = "float32" if task == "nvt" else "float64"
+
+    def send(part):
+        pickle.dump(part, out)
+        out.flush()
+
     try:
+        if tmace:
+            calc, engine = sim.turbo_calculator(tmace, "cpu", dtype, spline_tol=1e-5 if task == "nvt" else None), "TurboMACE"
+        else:
+            calc, engine = sim.calculator(model, "cpu", dtype), "mace-torch"
+        send(engine)
         for part in sim.live(atoms, sim.COMPOUNDS[name], calc, task, **options):
-            pickle.dump(part, out)
-            out.flush()
-    except (FloatingPointError, sim.StructureError) as exc:
-        pickle.dump(exc, out)
+            send(part)
+    except Exception as exc:
+        send(exc if isinstance(exc, (FloatingPointError, sim.StructureError)) else RuntimeError(repr(exc)))
 
 
 if __name__ == "__main__":
