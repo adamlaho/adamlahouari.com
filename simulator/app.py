@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+
+
+def seconds(model_path, atoms, name, task, *_):
+    """GPU time to reserve. Visitors have a daily allowance, so ask for little."""
+    return 20 if task == "energy" else 60
+
+
 try:
     import spaces  # ZeroGPU; must be imported before torch
 
-    gpu = spaces.GPU(duration=60)
+    gpu = spaces.GPU(duration=seconds)
 except ImportError:
     def gpu(fn):
         return fn
@@ -213,7 +220,8 @@ with gr.Blocks(title="MolCryst Lab") as demo:
             go = gr.Button("Run", variant="primary")
         with gr.Column(scale=4, min_width=320):
             view = gr.HTML()
-            text = gr.Markdown("Choose a crystal and press Run. A run may use up to 45 seconds of GPU time.")
+            text = gr.Markdown("Choose a crystal and press Run. A run may use up to 45 seconds of GPU time. "
+                               "If you see a ZeroGPU limit message, sign in to Hugging Face for more time.")
             plot = gr.Plot(show_label=False, visible=False)
             files = gr.File(label="Trajectory (opens in OVITO) and log", file_count="multiple", visible=False)
     with gr.Accordion("What these models can and cannot do", open=False):
