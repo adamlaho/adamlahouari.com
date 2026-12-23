@@ -57,7 +57,7 @@ INTRO = (
 )
 WORK = Path(tempfile.gettempdir()) / "molcryst-lab"
 WORK.mkdir(exist_ok=True)
-RUN_GPU, RUN_CPU = 45.0, 60.0  # longest run on each, in seconds
+RUN_GPU, RUN_CPU = 45.0, 120.0  # longest run on each, in seconds
 KEEP_GPU = 20.0  # how long a GPU waits for the next setup of the same visitor
 VIOLET, PINK = "#57068c", "#c2255c"
 
@@ -503,13 +503,10 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
                 note = f"**No GPU:** {str(part).rstrip('.')}."
                 if not tmace:
                     raise RuntimeError(f"No GPU: {part}")
-                # Better a small crystal that moves than an error.
-                if dynamics:
-                    atoms = starting_atoms(name, choice, upload, "No repeat", task)
-                    links = visible_bonds(sim.make_whole(atoms))
-                    result.molecules = sim.count_molecules(atoms, compound)
-                    size_text = f"**{result.molecules} molecules, {len(atoms)} atoms.** "
-                    note += " This is a single unit cell on the CPU instead."
+                # The same crystal, on the CPU. TurboMACE made about 5000 atom-steps per second there (56 atoms).
+                note += " It runs on the CPU instead, more slowly."
+                if len(atoms) > 200:
+                    note += " A thinner cell goes faster."
                 note += " Sign in to Hugging Face, or come back tomorrow, for more GPU runs."
                 source, start = "cpu", time.monotonic()
                 cpu = CpuRun((files, atoms, name, task, {**options, "budget": RUN_CPU}), events)
