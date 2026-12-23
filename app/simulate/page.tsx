@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Container, Ext, PageHeader, Section } from '@/components/ui';
+import { Equation } from '@/components/equation';
+import { Where } from '@/components/research-parts';
 import { CodeBlock } from '@/components/code-block';
 import { SimulatorFrame } from '@/components/simulator-frame';
 import { SIMULATOR, simulatorOnline } from '@/lib/simulator';
@@ -44,6 +46,30 @@ export default async function Page() {
           <p>
             GPU time is shared and free, so each visitor gets a small amount per day. For more,{' '}
             <Ext href={SIMULATOR.page}>open it on Hugging Face</Ext> and sign in there.
+          </p>
+        </div>
+      </Section>
+      <Section title="The RDF">
+        <div className="reading">
+          <p>
+            After a dynamics run, the page shows the radial distribution function: how likely it is to find two
+            atoms, or two molecules, at a given distance, compared with a random arrangement.
+          </p>
+          <Equation latex="g_{ab}(r) = \frac{n_{ab}(r)}{N_a \, \rho_b \, V_{\mathrm{shell}}(r)}, \qquad \rho_b = \frac{N_b}{V}" />
+          <Where
+            items={[
+              [<>g<sub>ab</sub>(r)</>, 'RDF between atoms of type a and type b; it is 1 where there is no order'],
+              [<>n<sub>ab</sub>(r)</>, 'number of a–b pairs at a distance close to r, averaged over the run'],
+              [<>N<sub>a</sub>, N<sub>b</sub></>, 'number of atoms of each type in the cell'],
+              [<>V<sub>shell</sub>(r)</>, 'volume of the thin spherical shell at distance r'],
+              [<>ρ<sub>b</sub></>, 'average density of b atoms'],
+              ['V', 'volume of the cell'],
+            ]}
+          />
+          <p>
+            The simulated crystal repeats itself in all directions, so distances beyond half the cell mostly
+            compare the crystal with its own copies. The curve stops there, and the cell is repeated before the
+            run to reach further.
           </p>
         </div>
       </Section>

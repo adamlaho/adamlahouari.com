@@ -12,7 +12,7 @@ export function SimulatorFrame({ src }: { src: string }) {
     if (!theme && resolvedTheme) setTheme(resolvedTheme);
   }, [resolvedTheme, theme]);
   return (
-    <div className="border border-border rounded-[var(--radius-lg)] overflow-hidden h-[78rem] lg:h-[64rem] bg-bg-elev">
+    <div className="border border-border rounded-[var(--radius-lg)] overflow-hidden h-[110rem] lg:h-[96rem] bg-bg-elev">
       {theme && (
         <iframe
           src={`${src}/?__theme=${theme}`} title="MolCryst Lab simulator"

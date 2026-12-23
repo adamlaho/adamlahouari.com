@@ -9,6 +9,7 @@ import { RESEARCH, researchHref } from '@/lib/research';
 import { PAPERS } from '@/lib/publications';
 import { getSoftwareProjects } from '@/lib/software';
 import { citationsFor, getScholarMetrics } from '@/lib/scholar';
+import { simulatorOnline } from '@/lib/simulator';
 import { NEWS } from '@/lib/news';
 import { LINKS } from '@/lib/site';
 
@@ -18,7 +19,9 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 export const revalidate = 43200;
 
 export default async function HomePage() {
-  const [software, metrics] = await Promise.all([getSoftwareProjects(), getScholarMetrics()]);
+  const [software, metrics, simulator] = await Promise.all([
+    getSoftwareProjects(), getScholarMetrics(), simulatorOnline(),
+  ]);
   const openAlex = metrics.source === 'openalex';
 
   return (
@@ -30,9 +33,11 @@ export default async function HomePage() {
           accuracy, fast enough to simulate crystals, surfaces and reactions.
         </p>
         <PolymorphAtlas />
-        <p className="mt-8">
-          <Link href="/simulate" className="btn btn-primary">Run a simulation of these crystals</Link>
-        </p>
+        {simulator && (
+          <p className="mt-8">
+            <Link href="/simulate" className="btn btn-primary">Run a simulation of these crystals</Link>
+          </p>
+        )}
         <p className="mt-4 text-sm text-field-muted">
           Acridine has its own study: <Link href="/research/polymorphs#acridine" className="link">see its free energies</Link>.
         </p>

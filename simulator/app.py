@@ -44,6 +44,12 @@ TASKS = {
     "Energy and forces": "energy",
 }
 UPLOAD = "Upload my own"
+SIZES = {"No repeat": 0.0, "9 Å": 9.0, "14 Å": 14.0, "20 Å": 20.0}
+VIEWER = (sim.HERE / "viewer.html").read_text(encoding="utf-8")
+INTRO = (
+    "Press Run to simulate it. A run may use up to 45 seconds of GPU time. "
+    "If you see a ZeroGPU limit message, sign in to Hugging Face for more time."
+)
 VIOLET, PINK = "#57068c", "#c2255c"
 
 plt.rcParams.update({
@@ -52,34 +58,69 @@ plt.rcParams.update({
 })
 
 
-def viewer(frames, note: str) -> str:
-    """Animated 3D view. The page is built from numbers only, never from file text."""
-    keep = frames[:: max(1, len(frames) // 60)]
-    xyz = []
-    for a in keep:
-        xyz.append(f"{len(a)}\n\n" + "\n".join(
-            f"{s} {x:.4f} {y:.4f} {z:.4f}" for s, (x, y, z) in zip(a.get_chemical_symbols(), a.positions)
-        ))
-    v = np.asarray(keep[0].cell)
-    corners = [[0, 0, 0], v[0], v[1], v[2], v[0] + v[1], v[0] + v[2], v[1] + v[2], v.sum(0)]
-    edges = [(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 4), (2, 6), (3, 5), (3, 6), (4, 7), (5, 7), (6, 7)]
-    lines = [[list(map(float, corners[i])), list(map(float, corners[j]))] for i, j in edges]
-    page = f"""<!doctype html><meta charset="utf-8">
-<style>html,body{{margin:0;height:100%;background:#1d0b33}}#v{{position:absolute;inset:0}}</style>
-<div id="v" role="img" aria-label="{html.escape(note, quote=True)}"></div>
-<script src="https://cdn.jsdelivr.net/npm/3dmol@2.4.2/build/3Dmol-min.js"></script>
-<script>
-const view=$3Dmol.createViewer("v",{{backgroundColor:"#1d0b33"}});
-view.addModelsAsFrames({json.dumps(chr(10).join(xyz) + chr(10))},"xyz");
-view.setStyle({{}},{{stick:{{radius:0.13}},sphere:{{scale:0.2}}}});
-for(const [s,e] of {json.dumps(lines)})view.addLine({{start:{{x:s[0],y:s[1],z:s[2]}},end:{{x:e[0],y:e[1],z:e[2]}},color:"#bcaacf"}});
-view.zoomTo();view.render();
-if({len(keep)}>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)view.animate({{loop:"forward",interval:60}});
-</script>"""
+def viewer(frames, note: str, labels: list[str]) -> str:
+    """3D view in a locked frame. It loads nothing from other sites and is built from numbers only."""
+    # Large cells get fewer frames, to keep the page light. The download has them all.
+    every = max(1, -(-len(frames) // min(100, max(20, 60_000 // len(frames[0])))))
+    keep, first = frames[::every], frames[0]
+    data = {
+        "title": note,
+        "symbols": first.get_chemical_symbols(),
+        "cell": np.round(keep[-1].cell.array, 3).tolist(),
+        # Molecules are whole, so a bond longer than 2.2 A here is one through the cell wall.
+        "bonds": [p for p in sorted(sim.bonds(first)) if np.linalg.norm(first.positions[p[0]] - first.positions[p[1]]) < 2.2],
+        "frames": [np.round(a.positions, 2).ravel().tolist() for a in keep],
+        "labels": labels[::every],
+    }
+    # "</" must not appear inside a script element.
+    page = VIEWER.replace("/*DATA*/null", json.dumps(data).replace("</", "<\\/"))
     return (
         f'<iframe title="{html.escape(note, quote=True)}" sandbox="allow-scripts" '
-        f'style="width:100%;height:440px;border:0;border-radius:6px" srcdoc="{html.escape(page, quote=True)}"></iframe>'
+        f'style="width:100%;height:460px;border:0;border-radius:6px" srcdoc="{html.escape(page, quote=True)}"></iframe>'
     )
+
+
+def starting_atoms(name, choice, upload, size, task):
+    if choice and choice != UPLOAD:
+        atoms = sim.load_structure(name, choice)
+    elif upload:
+        atoms = sim.load_upload(upload, sim.COMPOUNDS[name])
+    else:
+        raise sim.StructureError("Choose a starting structure, or upload a CIF, XYZ or POSCAR file.")
+    # Only dynamics need a large cell; other results do not depend on it.
+    return sim.repeat(atoms, SIZES[size] if task == "nvt" else 0)
+
+
+def preview(name, choice, upload, size, task_label):
+    """Show the crystal, with its repeated cell, before anything is run."""
+    if (not choice or choice == UPLOAD) and not upload:
+        return "", INTRO
+    dynamics = TASKS[task_label] == "nvt"
+    try:
+        atoms = starting_atoms(name, choice, upload, size, TASKS[task_label])
+    except sim.StructureError as exc:
+        raise gr.Error(str(exc), print_exception=False) from exc
+    thick = sim.thickness(atoms).min()
+    note = f"**{sim.count_molecules(atoms, sim.COMPOUNDS[name])} molecules, {len(atoms)} atoms.** "
+    if dynamics:
+        note += f"The cell is {thick:.1f} Å at its thinnest, so the RDF will reach {min(10, thick / 2):.1f} Å."
+    if dynamics and thick < SIZES[size]:
+        note += f" The size is limited to {sim.MAX_ATOMS_REPEATED} atoms."
+    return viewer([atoms], f"{name}, starting structure", [""]), f"{note}\n\n{INTRO}"
+
+
+def rdf_plot(data, pair, inside):
+    if not data:
+        return gr.update(visible=False)
+    curve = data["curves"].get(pair) or data["curves"][sim.CENTRES]
+    fig, ax = plt.subplots(figsize=(9, 7), layout="constrained")
+    ax.plot(curve["r"], curve["all" if inside else "between"], color=VIOLET, lw=2.5)
+    ax.axhline(1, color="0.4", ls="--", lw=1.5)
+    ax.set(xlabel="Distance r (Å)", ylabel="g(r)", title=pair, xlim=(0, data["end"]))
+    ax.set_ylim(bottom=0)
+    ax.set_box_aspect(1)
+    plt.close(fig)
+    return gr.update(value=fig, visible=True)
 
 
 def plots(result: sim.Result, task: str, temperature: float):
@@ -148,18 +189,11 @@ def model_file(name: str) -> str:
     return hf_hub_download(sim.REPO, f"models/{sim.COMPOUNDS[name].model}.model")
 
 
-def simulate(name, choice, upload, task_label, temperature, steps, timestep, grow):
+def simulate(name, choice, upload, task_label, temperature, steps, timestep, size, pair, inside):
     try:
         compound = sim.COMPOUNDS[name]
         task = TASKS[task_label]
-        if choice == UPLOAD or not choice:
-            if not upload:
-                raise sim.StructureError("Choose a starting structure, or upload a CIF, XYZ or POSCAR file.")
-            atoms = sim.load_upload(upload, compound)
-        else:
-            atoms = sim.load_structure(name, choice)
-        if task == "nvt" and grow:
-            atoms = sim.make_whole(atoms).repeat(sim.repeats_for(atoms))
+        atoms = starting_atoms(name, choice, upload, size, task)
         # The sliders set these limits too; the API must respect them as well.
         temperature = float(np.clip(temperature, 10, 500))
         steps = int(np.clip(steps, 10, 5000)) if task == "nvt" else 300
@@ -186,8 +220,24 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, gro
         write(folder / f"{stem}_final.cif", last)
         files.append(str(folder / f"{stem}_final.cif"))
     fig = plots(result, task, temperature)
-    out = (viewer(result.frames, f"{name}, {task_label.lower()}"), summary(result, task, steps, timestep, cell),
-           gr.update(value=fig, visible=fig is not None), gr.update(value=files, visible=True))
+    data = None
+    if task == "nvt":
+        # The first half of the run is left out: the crystal is still warming up.
+        data = sim.rdf(result.frames[len(result.frames) // 2:])
+        for kind in ("between", "all"):
+            path = folder / f"{stem}_rdf_{'between_molecules' if kind == 'between' else 'all_atoms'}.csv"
+            with open(path, "w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["pair", "r_A", "g"])
+                for label, c in data["curves"].items():
+                    w.writerows([label, f"{x:.3f}", f"{g:.5f}"] for x, g in zip(c["r"], c[kind]))
+            files.append(str(path))
+    choices = list(data["curves"]) if data else [sim.CENTRES]
+    pair = pair if pair in choices else sim.CENTRES
+    ticks = [f"{row[1] / 1000:.2f} ps" if task == "nvt" else f"step {row[0]}" for row in result.rows]
+    out = (viewer(result.frames, f"{name}, {task_label.lower()}", ticks), summary(result, task, steps, timestep, cell),
+           gr.update(value=fig, visible=fig is not None), gr.update(value=files, visible=True),
+           data, gr.update(visible=data is not None), gr.update(choices=choices, value=pair), rdf_plot(data, pair, inside))
     if fig is not None:
         plt.close(fig)
     return out
@@ -216,13 +266,19 @@ with gr.Blocks(title="MolCryst Lab") as demo:
                 temperature = gr.Slider(25, 500, value=300, step=5, label="Temperature (K)")
                 steps = gr.Slider(100, 3000, value=500, step=100, label="Steps")
                 timestep = gr.Slider(0.25, 1.0, value=0.5, step=0.25, label="Time step (fs)")
-                grow = gr.Checkbox(value=True, label="Repeat small cells until they are about 9 Å thick")
+            size = gr.Radio(list(SIZES), value="14 Å", label="Repeat the cell until it is this thick",
+                            info="The RDF is valid up to half of this. Larger cells run more slowly.")
             go = gr.Button("Run", variant="primary")
         with gr.Column(scale=4, min_width=320):
             view = gr.HTML()
-            text = gr.Markdown("Choose a crystal and press Run. A run may use up to 45 seconds of GPU time. "
-                               "If you see a ZeroGPU limit message, sign in to Hugging Face for more time.")
+            text = gr.Markdown(INTRO)
             plot = gr.Plot(show_label=False, visible=False)
+            rdf_state = gr.State()
+            with gr.Group(visible=False) as rdf_box:
+                pair = gr.Dropdown([sim.CENTRES], value=sim.CENTRES, label="Radial distribution function",
+                                   info="Average over the second half of the run")
+                inside = gr.Checkbox(value=False, label="Include pairs inside the same molecule")
+                rdf_fig = gr.Plot(show_label=False)
             files = gr.File(label="Trajectory (opens in OVITO) and log", file_count="multiple", visible=False)
     with gr.Accordion("What these models can and cannot do", open=False):
         gr.Markdown(
@@ -237,8 +293,13 @@ with gr.Blocks(title="MolCryst Lab") as demo:
 
     name.change(structure_choices, name, [choice, upload], show_progress="hidden")
     choice.change(lambda c: gr.update(visible=c == UPLOAD), choice, upload, show_progress="hidden")
-    task.change(lambda t: gr.update(visible=TASKS[t] == "nvt"), task, md, show_progress="hidden")
-    go.click(simulate, [name, choice, upload, task, temperature, steps, timestep, grow], [view, text, plot, files],
+    task.change(lambda t: [gr.update(visible=TASKS[t] == "nvt")] * 2, task, [md, size], show_progress="hidden")
+    for event in (demo.load, choice.change, upload.change, size.change, task.change):
+        event(preview, [name, choice, upload, size, task], [view, text], show_progress="hidden")
+    for control in (pair, inside):
+        control.input(rdf_plot, [rdf_state, pair, inside], rdf_fig, show_progress="hidden")
+    go.click(simulate, [name, choice, upload, task, temperature, steps, timestep, size, pair, inside],
+             [view, text, plot, files, rdf_state, rdf_box, pair, rdf_fig],
              concurrency_limit=1)
 
 if __name__ == "__main__":

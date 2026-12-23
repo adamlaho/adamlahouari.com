@@ -22,7 +22,8 @@ REPO = "adamlaho/MolCryst"
 HERE = Path(__file__).parent
 STRUCTURES = HERE / "structures"
 EV_TO_KJMOL = units.mol / units.kJ
-MAX_ATOMS = 600
+MAX_ATOMS = 600  # in a file
+MAX_ATOMS_REPEATED = 1500  # after repeating the cell
 
 
 @dataclass(frozen=True)
@@ -146,22 +147,90 @@ def load_structure(compound: str, label: str) -> Atoms:
     raise StructureError("Choose a starting structure.")
 
 
-def repeats_for(atoms: Atoms, width: float = 9.0, limit: int = MAX_ATOMS) -> tuple[int, int, int]:
-    """Repeat short axes until the cell is `width` thick, within the atom limit."""
-    rep = np.ones(3, dtype=int)
-    volume = atoms.get_volume()
-    lengths = atoms.cell.array
-    thick = np.array([volume / np.linalg.norm(np.cross(lengths[(k + 1) % 3], lengths[(k + 2) % 3])) for k in range(3)])
-    while True:
-        k = int(np.argmin(thick * rep))
-        if thick[k] * rep[k] >= width:
-            break
+def thickness(atoms: Atoms) -> np.ndarray:
+    """Distance between opposite faces of the cell, for each axis."""
+    v = atoms.cell.array
+    return np.array([
+        atoms.get_volume() / np.linalg.norm(np.cross(v[(k + 1) % 3], v[(k + 2) % 3])) for k in range(3)
+    ])
+
+
+def repeat(atoms: Atoms, width: float, limit: int = MAX_ATOMS_REPEATED) -> Atoms:
+    """Repeat whole molecules until the cell is `width` thick everywhere, within the atom limit."""
+    rep, thick = np.ones(3, dtype=int), thickness(atoms)
+    while (thick * rep).min() < width:
         trial = rep.copy()
-        trial[k] += 1
+        trial[int(np.argmin(thick * rep))] += 1
         if len(atoms) * trial.prod() > limit:
             break
         rep = trial
-    return tuple(int(r) for r in rep)
+    return make_whole(atoms).repeat(tuple(int(n) for n in rep))
+
+
+def molecules(atoms: Atoms) -> np.ndarray:
+    """Index of the molecule each atom belongs to."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    pairs = np.array(sorted(bonds(atoms))).reshape(-1, 2)
+    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(atoms),) * 2)
+    return connected_components(graph, directed=False)[1]
+
+
+CENTRES = "Molecule centres"
+
+
+def rdf(frames: list[Atoms], largest: float = 10.0) -> dict:
+    """Radial distribution functions g(r), averaged over frames with whole molecules.
+
+        g_ab(r) = n_ab(r) / (N_a * rho_b * V_shell(r)),   rho_b = N_b / V
+
+    n_ab(r) is the mean number of b atoms, periodic images included, whose distance
+    to an a atom falls in the bin at r (summed over the N_a atoms a), and V_shell(r)
+    is the exact volume of that bin. g tends to 1 where there is no order.
+
+    The curves stop at half the thinnest side of the cell. Further out, a crystal
+    would be compared with its own periodic copies.
+    """
+    from matscipy.neighbours import neighbour_list
+
+    first = frames[0]
+    end = min(largest, float(thickness(first).min()) / 2)
+    symbols = np.array(first.get_chemical_symbols())
+    kinds = sorted(set(symbols), key="CNOH".index)
+    names = [(a, b) for i, a in enumerate(kinds) for b in kinds[i:]]
+    mol = molecules(first)
+    mass = first.get_masses()
+    total = np.bincount(mol, mass)
+
+    def bins(width):
+        edges = np.arange(0.0, end + 1e-9, width)
+        return edges, (edges[1:] + edges[:-1]) / 2, 4 / 3 * np.pi * np.diff(edges**3)
+
+    fine, r_fine, shell_fine = bins(0.05)
+    coarse, r_coarse, shell_coarse = bins(0.1)
+    between = {n: np.zeros(len(r_fine)) for n in names}
+    every = {n: np.zeros(len(r_fine)) for n in names}
+    centres = np.zeros(len(r_coarse))
+
+    for atoms in frames:
+        i, j, d, shift = neighbour_list("ijdS", atoms, end)
+        # Molecules are whole, so a pair inside one molecule has no cell shift.
+        inside = (mol[i] == mol[j]) & ~shift.any(axis=1)
+        for a, b in names:
+            pick = (symbols[i] == a) & (symbols[j] == b)
+            scale = (symbols == a).sum() * (symbols == b).sum() / atoms.get_volume() * shell_fine * len(frames)
+            every[a, b] += np.histogram(d[pick], fine)[0] / scale
+            between[a, b] += np.histogram(d[pick & ~inside], fine)[0] / scale
+        com = np.array([np.bincount(mol, mass * x) for x in atoms.positions.T]).T / total[:, None]
+        points = Atoms("X" * len(com), positions=com, cell=atoms.cell, pbc=True)
+        d = neighbour_list("d", points, end)
+        centres += np.histogram(d, coarse)[0] / (len(com) ** 2 / atoms.get_volume() * shell_coarse * len(frames))
+
+    curves = {CENTRES: {"r": r_coarse, "between": centres, "all": centres}}
+    for a, b in names:
+        curves[f"{a}-{b}"] = {"r": r_fine, "between": between[a, b], "all": every[a, b]}
+    return {"end": end, "frames": len(frames), "curves": curves}
 
 
 def calculator(model_path: str, device: str, dtype: str):
