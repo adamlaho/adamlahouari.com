@@ -43,6 +43,9 @@ from ase.io import write
 
 import sim
 
+# False when the app is tried on an ordinary computer; "GPU" runs then use its processor.
+HAS_GPU = bool(os.environ.get("SPACES_ZERO_GPU")) or torch.cuda.is_available()
+
 TASKS = {
     "Molecular dynamics (NVT)": "nvt",
     "Relax atoms": "relax",
@@ -478,7 +481,7 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
     elif not (session and session.run(job, events)):  # no GPU kept from the last run
         waiting = True
         SESSIONS[key] = session = GpuSession(gpu_files, task, events)
-        yield show(text=f"{size_text}Waiting for a GPU.")
+        yield show(text=f"{size_text}{'Waiting for a GPU.' if HAS_GPU else 'Starting.'}")
 
     links, first_energy = visible_bonds(sim.make_whole(atoms)), None
     step, engine, note = 0, "", ""
@@ -515,7 +518,7 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
             if isinstance(part, Exception):
                 raise part
             if isinstance(part, str):
-                engine = f"{part} on {'a GPU' if source == 'gpu' else 'the CPU'}"
+                engine = f"{part} on {'a GPU' if source == 'gpu' and HAS_GPU else 'the CPU'}"
                 yield show(text=f"{size_text}Running with {engine}. {note}{hint}")
                 continue
             if sim.collect(result, part):
@@ -549,7 +552,7 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
     result.engine += f". {note}"
     if name in WHY:
         result.engine += f" TurboMACE is not used for this compound ({WHY[name]})."
-    if source == "gpu" and session.left() > 15:
+    if source == "gpu" and HAS_GPU and session.left() > 15:
         result.engine += (f" **The GPU stays yours for {KEEP_GPU:.0f} seconds:** change the setup and press Run "
                           "to use it again.")
     drift = np.linalg.norm(result.frames[-1].positions.mean(axis=0) - result.frames[0].positions.mean(axis=0))
