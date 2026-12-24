@@ -16,7 +16,7 @@ short_description: Run the MolCryst-MLIPs potentials in your browser
 # MolCryst Lab
 
 Pick a molecular crystal, start from a structure of the training set or upload
-your own, and run an energy calculation, a relaxation or a short NVT simulation
+your own, and run an energy calculation, a relaxation (with your own force and stress limits) or a short NVT simulation
 with cell repetition and radial distribution functions, using the matching fine-tuned MACE potential from
 [MolCryst](https://huggingface.co/adamlaho/MolCryst).
 

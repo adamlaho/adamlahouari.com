@@ -7,6 +7,17 @@ body{display:flex;flex-direction:column}
 #stage canvas:active{cursor:grabbing}
 #now{position:absolute;left:14px;top:12px;pointer-events:none;text-shadow:0 0 6px #160a26,0 0 6px #160a26;font-variant-numeric:tabular-nums;line-height:1.35}
 #now b{display:block;font-size:22px;font-weight:600}
+#arrows{flex:none;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:8px 14px;border-top:1px solid #3b2459;font-size:14px;font-variant-numeric:tabular-nums}
+#arrows[hidden],#tools[hidden]{display:none}
+#arrows label{display:flex;gap:8px;align-items:center;min-height:30px}
+#arrows>label{cursor:pointer}
+#tools{display:contents}
+#arrows output{min-width:46px;color:#cbbbe0}
+#arrows input[type=range]{flex:none;width:84px}
+#arrows input[type=checkbox]{flex:none;width:18px;height:18px}
+#arrows input[type=color]{flex:none;width:44px;height:28px;padding:0;border:1px solid #6b5488;border-radius:4px;background:none}
+#arrows button{min-height:30px;min-width:0;padding:0 10px}
+#arrows p{flex-basis:100%;margin:0;color:#cbbbe0;line-height:1.4}
 .axis{position:absolute;transform:translate(-50%,-50%);font-weight:600;color:#f5c945;pointer-events:none;text-shadow:0 0 4px #160a26,0 0 4px #160a26}
 #lines{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;gap:1px;flex:none;height:104px;background:#3b2459;border-top:1px solid #3b2459}
 #lines[hidden],#bar[hidden]{display:none}
@@ -20,6 +31,14 @@ input{flex:1;min-width:0;accent-color:#f5c945}
 #t{min-width:76px;text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <div id="stage"><canvas id="c" role="img"></canvas><i class="axis"></i><i class="axis"></i><i class="axis"></i><div id="now"></div></div>
+<div id="arrows" hidden><label><input type="checkbox" id="on">Force arrows</label>
+<div id="tools" hidden>
+<label>Length <input type="range" id="len" min="-1.3" max="2" step="0.01"><output id="lenv"></output></label>
+<label>Width <input type="range" id="wid" min="0.02" max="0.25" step="0.01" value="0.07"><output id="widv"></output></label>
+<label>Hide below <input type="range" id="cut" min="0" max="100" step="1" value="0"><output id="cutv"></output></label>
+<label>Colour <input type="color" id="col" value="#5be08c"></label>
+<button id="auto" title="Choose a length that suits this frame">Auto length</button>
+<p id="key"></p></div></div>
 <div id="lines" hidden><div><span id="la"></span><canvas id="a"></canvas></div><div><span id="lb"></span><canvas id="b"></canvas></div></div>
 <div id="bar" hidden><button id="p">Pause</button><input id="s" type="range" min="0" value="0" step="any" aria-label="Frame"><span id="t"></span></div>
 <script>
@@ -93,6 +112,22 @@ void main() {
   if (t < 0.0 || t > size.x) discard;
   finish(t < 0.5 * size.x ? c1 : c2, side * s + up * c, p.z + axis.z * t + size.y * c * up.z);
 }`;
+const ARROW_V = HEAD + `
+layout(location=0) in vec2 ring; layout(location=1) in vec3 shape; layout(location=2) in vec3 start; layout(location=3) in vec3 span;
+uniform float width; out vec3 n; out float z;
+void main() {
+  float len = length(span); vec3 d = span / max(len, 1e-6);
+  vec3 u = normalize(cross(d, abs(d.z) < 0.9 ? vec3(0, 0, 1) : vec3(1, 0, 0))), v = cross(d, u);
+  float head = min(5.0 * width, 0.6 * len), wide = head * 0.48;
+  float radius = shape.x < 0.5 ? 0.0 : shape.x < 1.5 ? min(width, 0.45 * wide) : wide;
+  float along = shape.y < 0.5 ? 0.0 : shape.y < 1.5 ? len - head : len;
+  vec3 out_ = u * ring.x + v * ring.y;
+  n = shape.z < 0.5 ? -d : shape.z < 1.5 ? out_ : normalize(out_ * head + d * wide);
+  vec3 p = start + d * along + out_ * radius; z = p.z; gl_Position = place(p);
+}`;
+const ARROW_F = HEAD + SHADE + `
+in vec3 n; in float z; uniform vec3 tint;
+void main() { finish(tint, normalize(n), z); }`;
 let paint, tested = null;
 function graphics() {
   const gl = canvas.getContext('webgl2', {antialias: false, alpha: false, powerPreference: 'high-performance'});
@@ -129,8 +164,22 @@ function graphics() {
     };
   };
   const balls = shape(program(BALL_V, BALL_F), [4, 3]), sticks = shape(program(STICK_V, STICK_F), [3, 4, 3, 3]);
+  // Arrows are ordinary meshes: base, shaft, back of the head, head.
+  const arrow = program(ARROW_V, ARROW_F), mesh = [], around = 20;
+  arrow.width = gl.getUniformLocation(arrow.p, 'width'); arrow.tint = gl.getUniformLocation(arrow.p, 'tint');
+  for (const [a, b] of [[[0,0,0],[1,0,0]], [[1,0,1],[1,1,1]], [[1,1,0],[2,1,0]], [[2,1,2],[0,2,2]]])
+    for (let i = 0; i < around; i++) {
+      const p = [i, i + 1].map(q => [Math.cos(2*Math.PI*q/around), Math.sin(2*Math.PI*q/around)]);
+      for (const [r, e] of [[0,a],[1,a],[0,b],[0,b],[1,a],[1,b]]) mesh.push(...p[r], ...e);
+    }
+  const avao = gl.createVertexArray(), abuf = gl.createBuffer(), adata = gl.createBuffer();
+  gl.bindVertexArray(avao); gl.bindBuffer(gl.ARRAY_BUFFER, abuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8);
+  gl.bindBuffer(gl.ARRAY_BUFFER, adata);
+  for (const i of [2, 3]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, 12*(i-2)); gl.vertexAttribDivisor(i, 1); }
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-  return (w, h, k, pos, tints, box) => {
+  return (w, h, k, pos, tints, box, arrows) => {
     // Drawn at least twice as fine as shown, which smooths the outlines.
     const fine = Math.min(3, Math.max(2, devicePixelRatio || 1));
     const W = Math.round(w * fine), H = Math.round(h * fine);
@@ -143,6 +192,13 @@ function graphics() {
       tints[i][0], tints[i][1], tints[i][2], tints[j][0], tints[j][1], tints[j][2]], 13*q));
     EDGES.forEach(([i, j], q) => s.set([...box[i], ...box[j], EDGE, .72,.62,.86, .72,.62,.86], 13*(D.bonds.length + q)));
     balls(b, scale); sticks(s, scale);
+    if (arrows.length) {
+      gl.useProgram(arrow.p); gl.bindVertexArray(avao); gl.bindBuffer(gl.ARRAY_BUFFER, adata);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arrows), gl.DYNAMIC_DRAW);
+      gl.uniform2f(arrow.scale, scale[0], scale[1]); gl.uniform1f(arrow.reach, reach); gl.uniform3f(arrow.back, ...BACK);
+      gl.uniform1f(arrow.width, look.width); gl.uniform3f(arrow.tint, ...look.colour);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, mesh.length / 5, arrows.length / 6);
+    }
     if (tested === D) return;
     // Look at the pixel of the atom in front. If it shows only background, this graphics card does not draw as it should.
     tested = D;
@@ -157,7 +213,7 @@ function graphics() {
 /* Simpler drawing for browsers without WebGL. */
 function flat() {
   const g = canvas.getContext('2d'), css = (t, f) => `rgb(${[0, 1, 2].map(i => Math.round(255 * (t[i]*f + BACK[i]*(1-f))))})`;
-  return (w, h, k, pos, tints, box) => {
+  return (w, h, k, pos, tints, box, arrows) => {
     const fine = Math.min(3, Math.max(2, devicePixelRatio || 1));
     canvas.width = w * fine; canvas.height = h * fine; g.scale(fine, fine);
     g.fillStyle = css(BACK, 1); g.fillRect(0, 0, w, h);
@@ -165,11 +221,22 @@ function flat() {
     const items = [];
     tints.forEach((t, i) => items.push([pos[3*i+2], i, -1]));
     for (const [i, j] of D.bonds) items.push([(pos[3*i+2] + pos[3*j+2]) / 2 - 0.05, i, j]);
+    for (let q = 0; q < arrows.length; q += 6) items.push([arrows[q+2] + arrows[q+5] / 2, q, -2]);
     items.sort((a, b) => a[0] - b[0]);
     g.strokeStyle = '#8a76a3'; g.beginPath();
     for (const [i, j] of EDGES) { g.moveTo(X(box[i][0]), Y(box[i][1])); g.lineTo(X(box[j][0]), Y(box[j][1])); }
     g.stroke(); g.lineCap = 'round'; g.lineWidth = 2 * BOND * k;
     for (const [z, i, j] of items) {
+      if (j === -2) {
+        const [sx, sy, , dx, dy] = arrows.slice(i, i + 6), run = Math.hypot(dx, dy) * k, a = Math.atan2(-dy, dx);
+        const head = Math.min(5 * look.width * k, 0.6 * run);
+        g.save(); g.translate(X(sx), Y(sy)); g.rotate(a); g.strokeStyle = g.fillStyle = css(look.colour, .5 + .5 * fog(z));
+        g.lineCap = 'butt'; g.lineWidth = Math.min(2 * look.width * k, head * .45);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(run - head, 0); g.stroke();
+        g.beginPath(); g.moveTo(run, 0); g.lineTo(run - head, head * .48); g.lineTo(run - head, -head * .48); g.fill(); g.restore();
+        g.lineCap = 'round'; g.lineWidth = 2 * BOND * k;
+        continue;
+      }
       const x = X(pos[3*i]), y = Y(pos[3*i+1]);
       if (j < 0) {
         const r = tints[i][3] * k, f = g.createRadialGradient(x - r*.3, y - r*.35, r*.1, x, y, r);
@@ -191,6 +258,42 @@ try { paint = graphics(); } catch (e) { console.warn(e); }
 if (!paint) { const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; paint = flat(); }
 canvas.addEventListener('webglcontextlost', simpler);
 
+/* ---- Force arrows ---- */
+// scale: length of an arrow in A for a force of 1 eV/A. cut: smallest force shown, as a part of the largest one.
+const look = {on: false, scale: 0, width: 0.07, cut: 0, colour: [0.36, 0.88, 0.55]};
+const forcesAt = () => {
+  const i = Math.min(Math.floor(at), D.forces.length - 1), j = Math.min(i + 1, D.forces.length - 1), f = Math.min(1, at - Math.floor(at));
+  return Float32Array.from(D.forces[i], (v, n) => (v + (D.forces[j][n] - v) * f) / 1000);
+};
+const sizes = F => Array.from({length: F.length / 3}, (_, i) => Math.hypot(F[3*i], F[3*i+1], F[3*i+2]));
+function auto() {
+  const all = sizes(forcesAt()).sort((a, b) => a - b), big = all[Math.floor(0.95 * (all.length - 1))] || 1;
+  look.scale = Math.min(100, Math.max(0.05, 1.6 / big)); $('len').value = Math.log10(look.scale);
+}
+function arrowsFor(pos, turnVector) {
+  if (!look.on || !D.forces.length) return [];
+  if (!look.scale) auto();
+  const F = forcesAt(), all = sizes(F), top = Math.max(...all), least = top * look.cut, out = [];
+  let shown = 0;
+  all.forEach((size, i) => {
+    if (size < least || size * look.scale < 0.03) return;
+    const v = turnVector(F[3*i], F[3*i+1], F[3*i+2]), r = D.tints[i][3] * 0.9;
+    // From the surface of the ball, so that no part of the arrow is hidden inside it.
+    out.push(...[0, 1, 2].map(x => pos[3*i+x] + v[x] / size * r), ...v.map(x => x * look.scale)); shown++;
+  });
+  $('lenv').textContent = '×' + (look.scale >= 10 ? look.scale.toFixed(0) : look.scale.toPrecision(2));
+  $('widv').textContent = look.width.toFixed(2) + ' Å';
+  $('cutv').textContent = least.toFixed(least < 0.1 ? 3 : 2);
+  $('key').textContent = `Largest force ${top.toFixed(3)} eV/Å. An arrow of 1 Å is ${(1 / look.scale).toPrecision(2)} eV/Å. ${shown} of ${all.length} shown.`;
+  return out;
+}
+$('on').onchange = e => { look.on = e.target.checked; $('tools').hidden = !look.on; redraw(); };
+$('len').oninput = e => { look.scale = 10 ** +e.target.value; redraw(); };
+$('wid').oninput = e => { look.width = +e.target.value; redraw(); };
+$('cut').oninput = e => { look.cut = (+e.target.value / 100) ** 2; redraw(); };
+$('col').oninput = e => { look.colour = [1, 3, 5].map(i => parseInt(e.target.value.slice(i, i + 2), 16) / 255); redraw(); };
+$('auto').onclick = () => { auto(); redraw(); };
+
 function turner(mid) {
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   return (a, b, c) => {
@@ -210,7 +313,8 @@ function draw() {
   for (let n = 0; n < A.length; n += 3)
     pos.set(turn((A[n] + (B[n]-A[n])*f) / 100, (A[n+1] + (B[n+1]-A[n+1])*f) / 100, (A[n+2] + (B[n+2]-A[n+2])*f) / 100), n);
   const k = zoom * Math.min(w / fit[0], h / fit[1]) * 0.44, box = box3.map(p => turn(...p));
-  paint(w, h, k, pos, D.tints, box);
+  const spin = turner([0, 0, 0]);
+  paint(w, h, k, pos, D.tints, box, arrowsFor(pos, spin));
   [1, 2, 4].forEach((c, q) => {
     const p = [0, 1, 2].map(x => (box[c][x] + box[0][x]) / 2), out = Math.hypot(p[0], p[1]) || 1, far = 1 + 14 / (out * k);
     axes[q].textContent = 'abc'[q]; axes[q].style.left = w/2 + p[0]*far*k + 'px'; axes[q].style.top = h/2 - p[1]*far*k + 'px';
@@ -220,16 +324,17 @@ function draw() {
   slider.max = D.frames.length - 1; slider.value = at;
   $('t').textContent = D.dynamics ? row[1].toFixed(2) + ' ps' : 'step ' + row[0];
   $('now').innerHTML = `<b>${D.dynamics ? row[1].toFixed(2) + ' ps' : 'Step ' + row[0]}</b>` +
-    (D.dynamics ? `${Math.round(row[3])} K, target ${Math.round(row[5])} K` : `Largest force ${row[4].toFixed(3)} eV/Å`) +
+    (D.dynamics ? `${Math.round(row[3])} K, target ${Math.round(row[5])} K` : `Largest force ${row[4].toFixed(3)} eV/Å` + (row[5] ? `, target ${row[5]}` : '') + (row[7] ? `<br>Largest stress ${row[6].toFixed(3)} GPa, target ${row[7]}` : '')) +
     (live ? '<br>Computing now' : '');
   if (D.frames.length < 2) return;
-  if (D.dynamics) line($('a'), 3, '#ff8fb3', 5); else line($('a'), 4, '#ff8fb3');
+  if (D.dynamics) line($('a'), 3, '#ff8fb3', 5); else line($('a'), 4, '#ff8fb3', 5, true);
   line($('b'), 2, '#f5c945');
 }
-function line(c, column, colour, target) {
+function line(c, column, colour, target, log) {
   const g = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight, fine = Math.max(2, devicePixelRatio || 1);
   c.width = w * fine; c.height = h * fine; g.scale(fine, fine);
-  const rows = D.rows, m = rows.length, x0 = 14, x1 = w - 58, y0 = 32, y1 = h - 12;
+  const tidy = r => log ? r.map((v, i) => i === column || i === target ? Math.log10(Math.max(v, 1e-6)) : v) : r;
+  const rows = D.rows.map(tidy), m = rows.length, x0 = 14, x1 = w - 58, y0 = 32, y1 = h - 12;
   let lo = Infinity, hi = -Infinity;
   for (const r of rows) for (const v of target ? [r[column], r[target]] : [r[column]]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   if (hi - lo < 1e-6) { hi += 0.5; lo -= 0.5; }
@@ -244,22 +349,26 @@ function line(c, column, colour, target) {
   g.fillStyle = colour; g.beginPath(); g.arc(X(r), Y(r[column]), 4, 0, 7); g.fill();
   g.fillStyle = '#cbbbe0'; g.font = '12px system-ui,sans-serif'; g.textBaseline = 'middle';
   const d = hi - lo > 20 ? 0 : hi - lo > 2 ? 1 : 3;
-  g.fillText(hi.toFixed(d), x1 + 8, y0); g.fillText(lo.toFixed(d), x1 + 8, y1);
+  const say = v => log ? (10 ** v).toPrecision(2) : v.toFixed(d);
+  g.fillText(say(hi), x1 + 8, y0); g.fillText(say(lo), x1 + 8, y1);
 }
 const redraw = () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } };
 const setPlaying = v => { playing = v; play.textContent = v ? 'Pause' : live ? 'Go live' : 'Play'; };
 
 function show(scene) {
-  scene.frames = scene.frames.map(decode);
+  $('stage').style.visibility = scene.mode === 'empty' ? 'hidden' : '';
+  if (scene.mode === 'empty') { D = null; live = false; $('bar').hidden = $('lines').hidden = true; return; }
+  scene.frames = scene.frames.map(decode); scene.forces = scene.forces.map(decode);
   const same = D && D.mode === 'live' && D.title === scene.title && D.symbols.length === scene.symbols.length;
   const grows = same && scene.mode === 'live' && scene.rows[0][0] > D.rows[D.rows.length-1][0];
   const now = performance.now();
   if (grows) {
     rate = 0.8 * rate + 0.2 * Math.min(60, 1000 * scene.frames.length / Math.max(16, now - arrived));
-    D.frames.push(...scene.frames); D.rows.push(...scene.rows);
+    D.frames.push(...scene.frames); D.forces.push(...scene.forces); D.rows.push(...scene.rows);
     if (D.dynamics) D.cells = scene.cells; else D.cells.push(...scene.cells);
   } else {
-    const turned = D && D.symbols.length === scene.symbols.length;
+    const turned = D && scene.mode !== 'still' && D.symbols.length === scene.symbols.length;
+    if (!turned) look.scale = 0;
     D = scene; D.tints = D.symbols.map(s => ATOM[s] || ATOM.C); at = 0; rate = 15;
     const all = corners(cellOf(0)), mid = all[7].map(v => v/2);
     reach = Math.max(...all.map(p => Math.hypot(p[0]-mid[0], p[1]-mid[1], p[2]-mid[2]))) + 1;
@@ -271,6 +380,7 @@ function show(scene) {
   arrived = now;
   live = scene.mode === 'live';
   canvas.setAttribute('aria-label', D.title);
+  $('arrows').hidden = !D.forces.length;
   $('bar').hidden = $('lines').hidden = D.frames.length < 2;
   $('la').textContent = D.dynamics ? 'Temperature (K)' : 'Largest force (eV/Å)';
   $('lb').textContent = innerWidth < 480 ? 'Energy (kJ/mol)' : 'Energy change (kJ/mol per molecule)';

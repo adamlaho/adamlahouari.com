@@ -271,7 +271,8 @@ def force_error(calc, reference: str) -> float:
 @dataclass
 class Result:
     frames: list = field(default_factory=list)
-    # step, time_fs, energy_kJmol per molecule, temperature_K, fmax, target temperature_K
+    # step, time_fs, energy_kJmol per molecule, temperature_K, largest force, then the target (a
+    # temperature in dynamics, a force in a relaxation), the largest stress and its limit in GPa (cell relaxation)
     rows: list = field(default_factory=list)
     molecules: int = 0
     intact: bool = True
@@ -281,13 +282,14 @@ class Result:
     engine: str = ""
 
 
-def _snapshot(atoms: Atoms, step: int, time_fs: float, molecules: int, target: float):
+def _snapshot(atoms: Atoms, step: int, time_fs: float, molecules: int, target: float, smax: float = 0.0):
     e, f = atoms.get_potential_energy(), atoms.get_forces()
     frame = Atoms(numbers=atoms.numbers, positions=atoms.positions, cell=atoms.cell, pbc=True)
     frame.info = {"step": step, "time_fs": time_fs, "energy_eV": float(e)}
     frame.arrays["forces"] = f.copy()
     row = (step, time_fs, e * EV_TO_KJMOL / molecules, float(atoms.get_temperature()),
-           float(np.linalg.norm(f, axis=1).max()), target)
+           float(np.linalg.norm(f, axis=1).max()), target,
+           float(np.abs(atoms.get_stress()).max() / units.GPa) if smax else 0.0, smax)
     return row, frame
 
 
@@ -301,12 +303,14 @@ def _read_control(path: str | None) -> dict:
 
 
 def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: float = 300.0, steps: int = 1000,
-         timestep: float = 0.5, budget: float = 45.0, control: str | None = None, pace: float = 0.1):
+         timestep: float = 0.5, fmax: float = 0.01, smax: float = 0.1, budget: float = 45.0, control: str | None = None, pace: float = 0.1):
     """Run one task and yield results while it runs.
 
     Yields lists of new (row, frame) pairs about every `pace` seconds, then one dict
     that says how the run ended. When steps are slow it also yields ("peek", row, frame)
     between two recorded frames, only to be shown. It stops cleanly when the time budget is used up.
+    A relaxation has converged when no force is larger than `fmax`, in eV/A.
+    With the cell, no part of the stress may be larger than `smax` either, in GPa.
     """
     from ase.filters import FrechetCellFilter
     from ase.md.langevin import Langevin
@@ -333,13 +337,17 @@ def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: floa
         else:
             dyn = BFGS(FrechetCellFilter(atoms) if task == "relax_cell" else atoms, logfile=None)
             every = 1
-        walk = dyn.irun(steps) if dynamics else dyn.irun(fmax=0.01, steps=steps)
+        # ASE mixes forces and stress in one number for the cell, so the two limits are checked here instead.
+        walk = dyn.irun(steps) if dynamics else dyn.irun(fmax=0.0 if task == "relax_cell" else fmax, steps=steps)
 
         new, sent, seen = [], time.monotonic(), {}
         for done in walk:
             step = dyn.nsteps
+            if task == "relax_cell":
+                done = bool(np.linalg.norm(atoms.get_forces(), axis=1).max() < fmax
+                            and np.abs(atoms.get_stress()).max() / units.GPa < smax)
             if step % every == 0 or done:
-                new.append(_snapshot(atoms, step, step * timestep if dynamics else 0.0, n, temperature if dynamics else 0.0))
+                new.append(_snapshot(atoms, step, step * timestep if dynamics else 0.0, n, temperature if dynamics else fmax, smax if task == "relax_cell" else 0.0))
                 if not np.isfinite(new[-1][0][2]) or new[-1][0][3] > 5000:
                     raise FloatingPointError
             now = time.monotonic()
@@ -347,7 +355,7 @@ def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: floa
                 if new:
                     yield new
                 elif step:
-                    yield ("peek", *_snapshot(atoms, step, step * timestep if dynamics else 0.0, n, temperature if dynamics else 0.0))
+                    yield ("peek", *_snapshot(atoms, step, step * timestep if dynamics else 0.0, n, temperature if dynamics else fmax, smax if task == "relax_cell" else 0.0))
                 new, sent = [], time.monotonic()
                 asked = _read_control(control)
                 if asked.get("stop"):
@@ -356,6 +364,8 @@ def live(atoms: Atoms, compound: Compound, calc, task: str, *, temperature: floa
                 if dynamics and asked != seen and "temperature" in asked:
                     seen, temperature = asked, float(np.clip(asked["temperature"], 10, 500))
                     dyn.set_temperature(temperature_K=temperature)
+            if done:
+                break
             if now - start > budget:
                 end["stopped_early"] = not done
                 break

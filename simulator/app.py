@@ -53,6 +53,8 @@ TASKS = {
     "Energy and forces": "energy",
 }
 UPLOAD = "Upload my own"
+FORCE_LIMITS = [0.1, 0.05, 0.02, 0.01, 0.005, 0.001]  # eV/A
+STRESS_LIMITS = [0.5, 0.2, 0.1, 0.05, 0.01]  # GPa
 SIZES = {"No repeat": 0.0, "9 Å": 9.0, "14 Å": 14.0, "20 Å": 20.0}
 VIEWER = (sim.HERE / "viewer.html").read_text(encoding="utf-8")
 INTRO = (
@@ -84,9 +86,12 @@ def scene(pairs, note: str, mode: str, dynamics: bool) -> dict:
         "bonds": first.info["bonds"],
         # Hundredths of an angstrom as 16-bit integers: small, and finer than the eye can see.
         "frames": [base64.b64encode(np.round(place(f) * 100).astype("<i2").tobytes()).decode() for _, f in pairs],
+        # Thousandths of an eV/A, for the arrows. Left out before a run, when there are none.
+        "forces": [base64.b64encode(np.clip(np.round(f.arrays["forces"] * 1000), -32767, 32767).astype("<i2").tobytes()).decode()
+                   for _, f in pairs if "forces" in f.arrays],
         "cells": [np.round(f.cell.array, 3).tolist() for _, f in (pairs if not dynamics else pairs[-1:])],
-        # step, time (ps), energy change, temperature, largest force, target temperature
-        "rows": [[r[0], round(r[1] / 1000, 4), round(r[2] - start, 3), round(r[3], 1), round(r[4], 4), r[5]] for r, _ in pairs],
+        # step, time (ps), energy change, temperature, largest force, target (temperature or force)
+        "rows": [[r[0], round(r[1] / 1000, 4), round(r[2] - start, 3), round(r[3], 1), round(r[4], 4), r[5], round(r[6], 4), r[7]] for r, _ in pairs],
     }
 
 
@@ -96,7 +101,7 @@ def visible_bonds(atoms) -> list:
 
 def thin(pairs) -> list:
     """Large cells get fewer frames, to keep the page light. The download has them all."""
-    every = max(1, -(-len(pairs) // min(400, max(100, 300_000 // len(pairs[0][1])))))
+    every = max(1, -(-len(pairs) // min(400, max(100, 200_000 // len(pairs[0][1])))))
     return pairs[::every]
 
 
@@ -106,7 +111,7 @@ def viewer(data: dict) -> str:
     page = VIEWER.replace("/*DATA*/null", json.dumps(data).replace("</", "<\\/"))
     return (
         f'<iframe title="Crystal view" id="crystal" sandbox="allow-scripts" '
-        f'style="width:100%;height:600px;border:0;border-radius:6px" srcdoc="{html.escape(page, quote=True)}"></iframe>'
+        f'style="width:100%;height:680px;border:0;border-radius:6px" srcdoc="{html.escape(page, quote=True)}"></iframe>'
     )
 
 
@@ -129,9 +134,9 @@ def starting_atoms(name, choice, upload, size, task):
 
 
 def preview(name, choice, upload, size, task_label):
-    """Show the crystal, with its repeated cell, before anything is run."""
+    """The crystal, with its repeated cell, before anything is run."""
     if (not choice or choice == UPLOAD) and not upload:
-        return "", INTRO
+        return {"mode": "empty", "frames": []}, INTRO
     dynamics = TASKS[task_label] == "nvt"
     try:
         atoms = starting_atoms(name, choice, upload, size, TASKS[task_label])
@@ -144,8 +149,14 @@ def preview(name, choice, upload, size, task_label):
     if dynamics and thick < SIZES[size]:
         note += f" The size is limited to {sim.MAX_ATOMS_REPEATED} atoms."
     atoms.info = {"bonds": visible_bonds(atoms)}
-    data = scene([((0, 0.0, 0.0, 0.0, 0.0, 0.0), atoms)], f"{name}, starting structure", "still", dynamics)
-    return viewer(data), f"{note}\n\n{INTRO}"
+    data = scene([((0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), atoms)], f"{name}, starting structure", "still", dynamics)
+    return data, f"{note}\n\n{INTRO}"
+
+
+def first_view(*inputs):
+    """The page of the 3D view, made once. Later crystals are sent to it, so its settings stay."""
+    data, text = preview(*inputs)
+    return viewer(data), text
 
 
 def rdf_plot(data, pair, inside):
@@ -176,7 +187,7 @@ def plots(result: sim.Result, task: str):
         axes[1].set(xlabel=label, ylabel="Temperature (K)")
     else:
         axes[1].semilogy(x, rows[:, 4], color=PINK, lw=2.5)
-        axes[1].axhline(0.01, color="0.4", ls="--", lw=1.5)
+        axes[1].axhline(rows[0, 5], color="0.4", ls="--", lw=1.5)
         axes[1].set(xlabel=label, ylabel="Largest force (eV/Å)")
     for ax in axes:
         ax.set_box_aspect(1)
@@ -205,7 +216,10 @@ def summary(result: sim.Result, task: str, steps: int, timestep: float, start_ce
         lines.append(f"The energy went down by {first[2] - last[2]:.2f} kJ/mol per molecule in {last[0]} steps. "
                      f"Largest force now: {last[4]:.3f} eV/Å.")
         if result.stopped_early:
-            lines.append("It is not fully relaxed: the target is 0.01 eV/Å.")
+            limits = f"{last[5]:g} eV/Å" + (f" and {last[7]:g} GPa" if last[7] else "")
+            lines.append(f"It is not fully relaxed: the target is {limits}. Allow more steps, or a larger limit.")
+        else:
+            lines.append(f"Relaxed: every force is below {last[5]:g} eV/Å" + (f" and the stress is below {last[7]:g} GPa." if last[7] else "."))
         if task == "relax_cell":
             end = result.frames[-1].cell
             lines.append(f"Volume change: {100 * (end.volume / start_cell.volume - 1):+.1f}%. New cell: "
@@ -435,7 +449,8 @@ def stop(request: gr.Request):
     ask(request, stop=True)
 
 
-def simulate(name, choice, upload, task_label, temperature, steps, timestep, size, pair, inside, request: gr.Request):
+def simulate(name, choice, upload, task_label, temperature, steps, timestep, size, pair, inside, fmax, smax, relax_steps,
+             request: gr.Request):
     keep = gr.update()
 
     def show(feed=keep, text=keep, running=True):
@@ -452,11 +467,14 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
         raise gr.Error(str(exc), print_exception=False) from exc
     # The sliders set these limits too; the API must respect them as well.
     temperature = float(np.clip(temperature, 10, 500))
-    steps = int(np.clip(steps, 10, 20000)) if dynamics else 300
+    steps = int(np.clip(steps, 10, 20000) if dynamics else np.clip(relax_steps, 10, 1000))
+    fmax = float(np.clip(fmax, 0.001, 0.5))
+    smax = float(np.clip(smax, 0.01, 1.0))
     timestep = float(np.clip(timestep, 0.25, 1.0))
     key = control_file(request)
     Path(key).unlink(missing_ok=True)
-    options = {"temperature": temperature, "steps": steps, "timestep": timestep, "control": key}
+    options = {"temperature": temperature, "steps": steps, "timestep": timestep, "fmax": fmax, "smax": smax,
+               "control": key}
     title = f"{name}, {task_label.lower()}"
     cell = atoms.cell.copy()
     result = sim.Result(molecules=sim.count_molecules(atoms, compound))
@@ -571,8 +589,11 @@ def simulate(name, choice, upload, task_label, temperature, steps, timestep, siz
     write(folder / f"{stem}.xyz", result.frames, format="extxyz")
     with open(folder / f"{stem}.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["step", "time_fs", "energy_kJmol_per_molecule", "temperature_K", "max_force_eV_A", "target_temperature_K"])
-        w.writerows(result.rows)
+        columns = 8 if task == "relax_cell" else 6
+        w.writerow(["step", "time_fs", "energy_kJmol_per_molecule", "temperature_K", "max_force_eV_A",
+                    "target_temperature_K" if task == "nvt" else "force_limit_eV_A",
+                    "max_stress_GPa", "stress_limit_GPa"][:columns])
+        w.writerows(r[:columns] for r in result.rows)
     files = [str(folder / f"{stem}.xyz"), str(folder / f"{stem}.csv")]
     if task in ("relax", "relax_cell"):
         last = result.frames[-1].copy()
@@ -626,6 +647,12 @@ with gr.Blocks(title="MolCryst Lab") as demo:
                                         info="You can move it while the simulation runs")
                 steps = gr.Slider(500, 20000, value=4000, step=500, label="Steps")
                 timestep = gr.Slider(0.25, 1.0, value=0.5, step=0.25, label="Time step (fs)")
+            with gr.Group(visible=False) as relax_box:
+                fmax = gr.Radio(FORCE_LIMITS, value=0.01, label="Stop when the largest force is below (eV/Å)",
+                                info="Smaller is stricter and takes longer")
+                smax = gr.Radio(STRESS_LIMITS, value=0.1, visible=False, label="And when the largest stress on the cell is below (GPa)",
+                                info="The cell stops changing only when both limits are met")
+                relax_steps = gr.Slider(50, 1000, value=300, step=50, label="Most steps allowed")
             size = gr.Radio(list(SIZES), value="14 Å", label="Repeat the cell until it is this thick",
                             info="The RDF is valid up to half of this. Larger cells run more slowly.")
             with gr.Row():
@@ -656,15 +683,18 @@ with gr.Blocks(title="MolCryst Lab") as demo:
 
     name.change(structure_choices, name, [choice, upload], show_progress="hidden")
     choice.change(lambda c: gr.update(visible=c == UPLOAD), choice, upload, show_progress="hidden")
-    task.change(lambda t: [gr.update(visible=TASKS[t] == "nvt")] * 2, task, [md, size], show_progress="hidden")
-    for event in (demo.load, choice.change, upload.change, size.change, task.change):
-        event(preview, [name, choice, upload, size, task], [view, text], show_progress="hidden")
+    task.change(lambda t: [gr.update(visible=TASKS[t] == "nvt")] * 2 + [gr.update(visible=TASKS[t].startswith("relax")),
+                                                                             gr.update(visible=TASKS[t] == "relax_cell")],
+                task, [md, size, relax_box, smax], show_progress="hidden")
+    demo.load(first_view, [name, choice, upload, size, task], [view, text], show_progress="hidden")
+    for event in (choice.change, upload.change, size.change, task.change):
+        event(preview, [name, choice, upload, size, task], [feed, text], show_progress="hidden")
     for control in (pair, inside):
         control.input(rdf_plot, [rdf_state, pair, inside], rdf_fig, show_progress="hidden")
     feed.change(None, feed, None, js=SEND)
     temperature.release(change_temperature, temperature, None, queue=False, show_progress="hidden")
     halt.click(stop, None, None, queue=False, show_progress="hidden")
-    go.click(simulate, [name, choice, upload, task, temperature, steps, timestep, size, pair, inside],
+    go.click(simulate, [name, choice, upload, task, temperature, steps, timestep, size, pair, inside, fmax, smax, relax_steps],
              [feed, text, plot, files, rdf_state, rdf_box, pair, rdf_fig, go, halt],
              concurrency_limit=4, show_progress="hidden").failure(
         lambda: (gr.update(interactive=True), gr.update(visible=False)), None, [go, halt], show_progress="hidden")
