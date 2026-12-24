@@ -28,6 +28,7 @@ import sys
 import tempfile
 import threading
 import time
+from importlib.util import find_spec
 from pathlib import Path
 
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
@@ -45,6 +46,9 @@ import sim
 
 # False when the app is tried on an ordinary computer; "GPU" runs then use its processor.
 HAS_GPU = bool(os.environ.get("SPACES_ZERO_GPU")) or torch.cuda.is_available()
+
+# There is no TurboMACE for Mac; mace-torch does the work there.
+HAS_TURBO = find_spec("turbomace") is not None
 
 TASKS = {
     "Molecular dynamics (NVT)": "nvt",
@@ -403,6 +407,9 @@ WHY: dict = {}  # why a model could not be converted
 
 def turbo_file(name: str, atoms) -> str | None:
     """The model converted for TurboMACE and checked, or None if that did not work. Done once per model."""
+    if not HAS_TURBO:
+        WHY[name] = "it is not installed on this computer"
+        return None
     with CONVERTING[name]:
         if name not in CONVERTED:
             stem = sim.COMPOUNDS[name].model
@@ -701,5 +708,6 @@ with gr.Blocks(title="MolCryst Lab") as demo:
 
 if __name__ == "__main__":
     # Server-side rendering, on by default in Spaces, leaves this page blank there.
-    threading.Thread(target=convert_all, daemon=True).start()
+    if HAS_TURBO:
+        threading.Thread(target=convert_all, daemon=True).start()
     demo.queue(max_size=20).launch(theme=THEME, ssr_mode=False)
