@@ -640,7 +640,7 @@ THEME = gr.themes.Base(
     neutral_hue="zinc", font=[gr.themes.GoogleFont("Archivo"), "sans-serif"], radius_size="sm",
 )
 
-with gr.Blocks(title="MolCryst Lab") as demo:
+with gr.Blocks(title="MolCryst Lab", fill_width=True) as demo:
     with gr.Row():
         with gr.Column(scale=2, min_width=300):
             name = gr.Dropdown(list(sim.COMPOUNDS), value="Resorcinol", label="Compound")
