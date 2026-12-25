@@ -112,7 +112,6 @@ hidden field that catches simple bots.
 | Model comparison | `components/benchmark-figure.tsx` | Table 3 of MolCryst-MLIPs |
 | Thermodynamic integration | `components/ti-figure.tsx` | Harmonic case, exact |
 | Silver nanocrystal | `components/nanocrystal-figure.tsx` | Ideal fcc geometry, computed live |
-| Adaptive resolution | `components/hadress-figure.tsx` | Drawing of the method, labelled as such |
 | AMLP stages | `components/pipeline-figure.tsx` | The six steps of the pipeline |
 
 ## Simulator

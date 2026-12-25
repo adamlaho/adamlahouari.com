@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // This page is offline until its paper is out.
+      { source: '/research/reactive-interfaces', destination: '/research', permanent: false },
       {
         // The AMLP paper is dated 2025 (published online 26 Dec 2025), not
         // 2026; keep the previous URL working.

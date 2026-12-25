@@ -1,5 +1,5 @@
 export interface ResearchArea {
-  slug: 'amlp' | 'polymorphs' | 'reactive-interfaces' | 'nanocrystals';
+  slug: 'amlp' | 'polymorphs' | 'nanocrystals';
   title: string;
   /** One or two sentences for index pages. */
   summary: string;
@@ -8,13 +8,6 @@ export interface ResearchArea {
 }
 
 export const RESEARCH: ResearchArea[] = [
-  {
-    slug: 'reactive-interfaces',
-    title: 'Reactions at open interfaces',
-    summary:
-      'Reactive potentials are expensive, and chemistry often happens in a small part of the box. I couple a fine-tuned potential to a cheap coarse model with H-AdResS, so the accurate model is used only where bonds break.',
-    papers: ['hadress-inprep'],
-  },
   {
     slug: 'polymorphs',
     title: 'Polymorphs of molecular crystals',

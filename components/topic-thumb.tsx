@@ -46,25 +46,6 @@ function Nanocrystal() {
   ));
 }
 
-function Interface() {
-  const out: ReactNode[] = [];
-  for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) {
-    const [x, y] = [18 + i * 25.5 + (j % 2 ? 5 : -5), 17 + j * 29];
-    const d = Math.abs(x - W / 2);
-    const l = d < 34 ? 1 : d > 78 ? 0 : Math.cos((Math.PI / 2) * ((d - 34) / 44)) ** 2;
-    const a = i * 1.7 + j * 2.3;
-    const [dx, dy] = [Math.cos(a) * 5, Math.sin(a) * 5];
-    out.push(
-      <g key={`${i}-${j}`}>
-        <circle cx={f1(x)} cy={y} r="9" fill="#bcaacf" opacity={f1((1 - l) * 0.8)} />
-        <circle cx={f1(x - dx)} cy={f1(y - dy)} r="5.6" fill="#f5c945" opacity={f1(l)} />
-        <circle cx={f1(x + dx)} cy={f1(y + dy)} r="5.6" fill="#f28f42" opacity={f1(l)} />
-      </g>,
-    );
-  }
-  return out;
-}
-
 /** Structures in, one trained model out, drawn as a small network. */
 function Pipeline() {
   const layers = [[30, 5], [78, 7], [126, 7], [174, 4], [214, 1]];
@@ -86,7 +67,7 @@ function Pipeline() {
 }
 
 const ART: Record<ResearchArea['slug'], () => ReactNode> = {
-  polymorphs: Crystals, nanocrystals: Nanocrystal, 'reactive-interfaces': Interface, amlp: Pipeline,
+  polymorphs: Crystals, nanocrystals: Nanocrystal, amlp: Pipeline,
 };
 
 export function TopicThumb({ slug }: { slug: ResearchArea['slug'] }) {

@@ -8,11 +8,6 @@ export interface NewsItem {
 
 export const NEWS: NewsItem[] = [
   {
-    date: '2026-11', label: 'November 2026',
-    text: 'Poster at ChemAI Amsterdam on adaptive resolution simulations with fine-tuned potentials.',
-    href: '/talks',
-  },
-  {
     date: '2026-10', label: 'October 2026',
     text: 'The acridine polymorph paper is on arXiv, including the crystal structure of Form VIII.',
     href: '/publications/acridine-2026',
@@ -20,7 +15,6 @@ export const NEWS: NewsItem[] = [
   {
     date: '2026-10', label: 'October 2026',
     text: 'Joined Phillip Rauscher’s group at NYU Tandon as a postdoctoral associate.',
-    href: '/research/reactive-interfaces',
   },
   {
     date: '2026-09', label: 'September 2026',

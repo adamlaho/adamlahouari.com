@@ -39,8 +39,8 @@ export default function Page() {
           <p>
             I did my PhD at Sorbonne Université on reactive force fields for metallic nanoparticles, then moved
             to New York for a postdoc in Mark Tuckerman’s group, where I turned to machine learning and molecular
-            crystals. Since October 2026 I have been in Phillip Rauscher’s group at NYU Tandon, where I combine
-            reactive potentials with adaptive resolution simulations.
+            crystals. Since October 2026 I have been in Phillip Rauscher’s group at NYU Tandon, where I work on
+            machine-learned potentials for reactive chemistry.
           </p>
           <p>
             I’m French, originally from outside Paris. Outside of research I train Brazilian Jiu-Jitsu most

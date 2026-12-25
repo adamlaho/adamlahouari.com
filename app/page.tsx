@@ -48,8 +48,8 @@ export default async function HomePage() {
         <div>
           <div className="reading">
             <p>
-              I am a postdoctoral associate in Phillip Rauscher’s group at NYU Tandon, working on reactions at
-              open interfaces. Before that I spent two years with Mark Tuckerman at NYU Chemistry on the
+              I am a postdoctoral associate in Phillip Rauscher’s group at NYU Tandon, working on machine-learned
+              potentials for reactive chemistry. Before that I spent two years with Mark Tuckerman at NYU Chemistry on the
               polymorphs of molecular crystals, and I did my PhD at Sorbonne Université on reactive force
               fields for silver and gold nanoparticles.
             </p>

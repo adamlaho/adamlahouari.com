@@ -7,14 +7,14 @@ import { RESEARCH, researchHref } from '@/lib/research';
 export const metadata: Metadata = {
   title: 'Research',
   description:
-    'Reactive potentials at open interfaces, polymorphs of molecular crystals, automated training of machine-learned potentials, and metal nanocrystals.',
+    'Polymorphs of molecular crystals, automated training of machine-learned potentials, and metal nanocrystals.',
   alternates: { canonical: '/research' },
 };
 
 const METHODS = [
   ['Potentials', 'MACE, FeNNol, ReaxFF, fine-tuning of foundation models, active learning'],
   ['Quantum chemistry', 'DFT with VASP, CP2K, Gaussian and ORCA; CCSD(T) benchmarks'],
-  ['Simulation', 'Molecular dynamics and path-integral molecular dynamics with ASE, i-PI, LAMMPS and Tinker-HP; adaptive resolution'],
+  ['Simulation', 'Molecular dynamics and path-integral molecular dynamics with ASE, i-PI, LAMMPS and Tinker-HP'],
   ['Free energies', 'Thermodynamic integration, metadynamics, umbrella sampling'],
 ];
 
@@ -23,7 +23,7 @@ export default function ResearchPage() {
     <>
       <PageHeader
         title="Research"
-        lead="A potential is only useful if it can be trusted where nobody has checked it yet. I work on that problem in four settings."
+        lead="A potential is only useful if it can be trusted where nobody has checked it yet. I work on that problem in three settings."
       />
       <Section title="Topics" wide>
         <ul>
