@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-25T06:58:25+00:00",
+ "updated": "2026-12-25T17:23:48+00:00",
  "posts": [
   {
    "date": "2026-12-25",
-   "title": "89 new papers, most on machine-learned potentials",
+   "title": "90 new papers, most on machine-learned potentials",
    "parts": [
     [
-     "This first list covers the last two weeks and has 89 papers: 52 on machine-learned potentials, 16 on reactive chemistry, nine on molecular crystals, five on automation and agents, four on free energies and three on metal nanoparticles."
+     "This first list covers the last two weeks and has 90 papers: 53 on machine-learned potentials, 16 on reactive chemistry, nine on molecular crystals, five on automation and agents, four on free energies and three on metal nanoparticles."
     ],
     [
      "The closest match is ",
@@ -103,6 +103,7 @@
     "arxiv:2612.31644",
     "arxiv:2612.34559",
     "doi:10.1002/advs.78930",
+    "doi:10.1021/acs.jctc.6c01879",
     "arxiv:2612.17999",
     "arxiv:2612.18623",
     "arxiv:2612.19022",
@@ -132,6 +133,23 @@
   }
  ],
  "papers": [
+  {
+   "id": "doi:10.1021/acs.jctc.6c01879",
+   "title": "Jacobian-Sorted Fundamental Invariants as a Compact Set of Neural Network Descriptors in Representing Accurate Potential Energy Surfaces",
+   "source": "Journal of Chemical Theory and Computation",
+   "authors": [
+    "Xiaoxiao Lu",
+    "Bina Fu",
+    "Dong H. Zhang"
+   ],
+   "url": "https://doi.org/10.1021/acs.jctc.6c01879",
+   "date": "2026-12-25",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 1
+  },
   {
    "id": "doi:10.26434/chemrxiv.15014831",
    "title": "Interfacial Water, Oxygen Coverage, and Sulfonic Acid Contact Govern Pt Detachment at Nafion/Pt(111) Interfaces: Insights from a Fine-Tuned Machine-Learned Potential",
