@@ -29,27 +29,31 @@ KEEP_DAYS, KEEP_POSTS = 60, 365
 MODEL = "claude-haiku-5-5"
 
 POTENTIAL = (
-    r"interatomic potential|machine[- ]learn\w* (interatomic|force[- ]?field|potential)"
-    r"|(neural[- ]network|equivariant|learned|reactive|atomistic) potential"
-    r"|\bu?ML(IP|FF)s?\b|\bMACE\b|atomistic foundation model|neural force field"
-    r"|foundation(al)? (model|potential)s? for (atom|material|molec|chem)")
+    r"machine[- ]learn\w* (interatomic|force[- ]?field|potential|reactive)|force[- ]?fields? .{0,30}machine[- ]learn"
+    r"|(neural|universal|learned|learning|pretrained|equivariant|foundation|transferable)[\w -]{0,40}(interatomic|atomistic|reactive) potential"
+    r"|(neural[- ]network|equivariant|learned|learning) potential|\bu?ML(IP|FF)s?\b|\bMACE\b|neural force field"
+    r"|foundation (potential|force[- ]?field)|foundation model.{0,60}(atomist|interatomic)|atomistic foundation model")
 MOLECULAR = r"molecular (crystal|solid)|organic (crystal|solid|molec|semiconductor)|pharmaceutic|\bdrug|co-?crystal|conformer"
+AGENTS = (r"(?i:language model|\bagentic\b|\b(AI|LLM|autonomous|scientific|research|coding|multi)[- ]agents?\b"
+          r"|\bagent[- ](skill|harness|executable|framework))|\bLLMs?\b|[a-z]Agent\b")
+SIMULATION = r"molecular dynamics|density functional|\bDFT\b|atomistic|interatomic|quantum chem|materials simulation"
+FREE = r"free[- ]energ|thermodynamic integration|metadynamics|umbrella sampling|enhanced sampling|rare event|phase diagram"
+REACTIVE = (r"\breactive|reaction (path|barrier|mechan|dynam|rate|network|free)|chemical reaction|bond[- ]break"
+            r"|proton[- ](transfer|transport|hopping|diffusion)|combustion|cataly")
 
-# Name, then every pattern that must be found. The first topic that fits is the one shown.
+# Name, what the title must have, what the title or abstract must have. The first topic that fits is the one shown.
 TOPICS = [
-    ("Molecular crystals", [r"polymorph|crystal structure prediction|lattice energ|molecular crystal", MOLECULAR]),
-    ("Free energies", [POTENTIAL, r"free[- ]energ|thermodynamic integration|metadynamics|umbrella sampling|enhanced sampling|rare event"]),
-    ("Reactive chemistry", [POTENTIAL, r"\breactive|reaction (path|barrier|mechan|dynam|rate|network)|chemical reaction|bond[- ]break"
-                                       r"|proton (transfer|transport|hopping)|combustion|catal"]),
-    ("Automation and agents", [r"language model|\bLLMs?\b|\bagent(s|ic)?\b|autonomous",
-                               r"molecular dynamics|density functional|\bDFT\b|atomistic|interatomic|quantum chem|materials simulation"]),
-    ("Metal nanoparticles", [r"nano(cluster|particle|crystal)", r"\bgold\b|\bsilver\b|\bAu\b|\bAg\b|thiolate|platinum|\bPt\b",
-                             POTENTIAL + r"|ReaxFF|reactive force field|molecular dynamics"]),
-    ("Machine-learned potentials", [POTENTIAL]),
+    ("Molecular crystals", r"polymorph|molecular crystal|co-?crystal|solvate|lattice energ|crystal structure prediction|\borganic", [r"polymorph|crystal structure prediction|lattice energ|molecular crystal", MOLECULAR]),
+    ("Free energies", f"{POTENTIAL}|{FREE}", [POTENTIAL, FREE]),
+    ("Reactive chemistry", f"{POTENTIAL}|{REACTIVE}", [POTENTIAL, REACTIVE]),
+    ("Automation and agents", AGENTS, [SIMULATION]),
+    ("Metal nanoparticles", r"nano-?(cluster|particle|crystal)", [r"\bgold\b|\bsilver\b|\bAu\b|\bAg\b|thiolate|platinum|\bPt\b",
+                                                               POTENTIAL + r"|ReaxFF|reactive force field|molecular dynamics"]),
+    ("Machine-learned potentials", r"\bpotentials?\b|force[- ]?fields?\b|interatomic|\bMLIP", [POTENTIAL]),
 ]
 # Words that bring a paper closer to the top of the post.
 BOOST = {
-    r"molecular crystal|polymorph": 3, r"fine[- ]?tun": 2, r"\bMACE\b": 2, r"thermodynamic integration|free[- ]energ": 2,
+    r"molecular crystal|crystal structure prediction": 3, r"fine[- ]?tun": 2, r"\bMACE\b": 2, r"thermodynamic integration|free[- ]energ": 2,
     r"foundation|universal": 1, r"active learning|distill": 1, r"long[- ]range|dispersion": 1, r"proton": 1, r"benchmark": 1,
 }
 
@@ -101,14 +105,24 @@ def key(title: str) -> str:
     return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", title).lower())
 
 
+def dashes(text: str) -> str:
+    return re.sub("[\u2010-\u2015]", "-", text)
+
+
 def topic(title: str, abstract: str) -> str | None:
-    text = f"{title}. {abstract}"
-    return next((name for name, needs in TOPICS if all(re.search(p, text, re.I) for p in needs)), None)
+    title = dashes(title)
+    text = f"{title}. {dashes(abstract)}"
+    # Agents are the one case where capitals matter: PhononAgent is one, a "reagent" is not.
+    fits = lambda p, t: re.search(p, t, 0 if p is AGENTS else re.I)
+    return next((name for name, first, rest in TOPICS if fits(first, title) and all(fits(p, text) for p in rest)), None)
 
 
-def score(title: str, abstract: str) -> int:
+def score(title: str, abstract: str, name: str) -> int:
     """The title says what a paper is about, so it counts three times."""
-    return sum(w * (3 * bool(re.search(p, title, re.I)) + bool(re.search(p, abstract, re.I))) for p, w in BOOST.items())
+    title, abstract = dashes(title), dashes(abstract)
+    total = sum(w * (3 * bool(re.search(p, title, re.I)) + bool(re.search(p, abstract, re.I))) for p, w in BOOST.items())
+    # Potentials for molecular crystals are the closest of all.
+    return total + (10 if name == "Molecular crystals" and re.search(POTENTIAL, f"{title}. {abstract}", re.I) else 0)
 
 
 def from_arxiv(since: date) -> list[dict]:
@@ -160,7 +174,7 @@ def from_crossref(since: date) -> list[dict]:
 
 def names(paper: dict) -> str:
     last = [a.split()[-1] for a in paper["authors"] if a.split()]
-    if len(last) > 2:
+    if len(last) > 2 or paper.get("more"):
         return f"{last[0]} et al."
     return " and ".join(last) or "Unknown authors"
 
@@ -212,7 +226,7 @@ def write_post(today: str, papers: list[dict], first: bool) -> dict:
             picks.append(p)
             seen[p["topic"]] = seen.get(p["topic"], 0) + 1
     for p in picks:
-        said = main_sentence(p["abstract"]) if p["source"] == "arXiv" else ""
+        said = p["summary"]
         parts.append([{"paper": p["id"]}, f", {names(p)}, {p['source']}" + (f": “{said}”" if said else ".")])
     return {"date": today, "title": title, "parts": parts, "papers": [p["id"] for p in papers], "by": "pattern"}
 
@@ -225,7 +239,7 @@ def write_with_claude(post: dict, papers: list[dict]) -> dict:
     top = papers[:8]
     listing = "\n\n".join(
         f"[{i}] {p['title']}\n{names(p)}, {p['source']}. Topic: {p['topic']}\n"
-        f"{p.get('abstract') or '(no abstract available: say only what the title says)'}" for i, p in enumerate(top, 1))
+        f"{p.get('abstract') or p['summary'] or '(no abstract available: say only what the title says)'}" for i, p in enumerate(top, 1))
     prompt = (
         "Write a short daily note for the website of a computational chemist who trains machine-learned interatomic potentials "
         "for molecular crystals. It tells other researchers which of today's new papers to open first and why.\n\n"
@@ -260,14 +274,16 @@ def write_with_claude(post: dict, papers: list[dict]) -> dict:
 def update(store: dict, found: list[dict], now: datetime) -> dict:
     today, first = now.date().isoformat(), not store["posts"]
     since = (now.date() - timedelta(days=FIRST_DAYS if first else DAYS)).isoformat()
-    # `seen` outlives the papers themselves, so that an old one never comes back as new.
-    seen, new = dict.fromkeys(store.get("seen", [])), []
+    seen, new = dict.fromkeys(store["seen"]), []
     for p in found:
         name = topic(p["title"], p["abstract"])
         if not name or p["id"] in seen or key(p["title"]) in seen or p["date"] < since:
             continue
         seen |= {p["id"]: None, key(p["title"]): None}
-        new.append({**p, "topic": name, "added": today, "score": score(p["title"], p["abstract"])})
+        # arXiv puts its metadata in the public domain, so only its sentences are shown.
+        p["summary"] = main_sentence(p["abstract"]) if p["source"] == "arXiv" else ""
+        p["authors"], p["more"] = p["authors"][:8], max(0, len(p["authors"]) - 8)
+        new.append({**p, "topic": name, "added": today, "score": score(p["title"], p["abstract"], name)})
     print(f"{len(new)} new papers", flush=True)
     for p in sorted(new, key=lambda p: (-p["score"], p["id"])):
         print(f"  {p['score']:3d} {p['topic'][:22]:22s} {p['source'][:26]:26s} {p['title'][:120]}")
@@ -279,10 +295,8 @@ def update(store: dict, found: list[dict], now: datetime) -> dict:
             earlier = [p for p in papers if p["added"] == today]
             posts = posts[1:]
         everything = sorted(new + earlier, key=lambda p: (-p["score"], p["id"]))
-        everything = [{"abstract": "", **p} for p in everything]
         posts = [write_with_claude(write_post(today, everything, not posts), everything), *posts][:KEEP_POSTS]
-    # arXiv puts its metadata in the public domain. Abstracts of journals are only used above, not published.
-    papers = [{k: v for k, v in p.items() if k != "abstract" or p["source"] == "arXiv"} for p in new] + papers
+    papers = [{k: v for k, v in p.items() if k != "abstract"} for p in new] + papers
     limit = (now.date() - timedelta(days=KEEP_DAYS)).isoformat()
     linked = {x["paper"] for q in posts for part in q["parts"] for x in part if isinstance(x, dict)}
     return {
@@ -291,12 +305,18 @@ def update(store: dict, found: list[dict], now: datetime) -> dict:
     }
 
 
-def main(path: str):
+def read(path: str, otherwise):
     try:
         with open(path, encoding="utf-8") as f:
-            store = json.load(f)
+            return json.load(f)
     except FileNotFoundError:
-        store = {"papers": [], "posts": []}
+        return otherwise
+
+
+def main(path: str):
+    # What was already found is kept longer than the papers, so that an old one never comes back as new.
+    known = os.path.join(os.path.dirname(path), "seen.json")
+    store = {**read(path, {"papers": [], "posts": []}), "seen": read(known, [])}
     now = datetime.now(timezone.utc)
     since = now.date() - timedelta(days=DAYS if store["posts"] else FIRST_DAYS)
     found, answered = [], 0
@@ -309,8 +329,10 @@ def main(path: str):
             print(f"{source.__name__} failed: {exc!r}", flush=True)
     if not answered:
         sys.exit("No source answered; papers.json is left as it was.")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(update(store, found, now), f, ensure_ascii=False, indent=1)
+    store = update(store, found, now)
+    for file, data in ((known, store.pop("seen")), (path, store)):
+        with open(file, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":
