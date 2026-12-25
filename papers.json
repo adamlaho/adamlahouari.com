@@ -1,0 +1,1781 @@
+{
+ "updated": "2026-12-25T06:51:17+00:00",
+ "posts": [
+  {
+   "date": "2026-12-25",
+   "title": "88 new papers, most on machine-learned potentials",
+   "parts": [
+    [
+     "This first list covers the last two weeks and has 88 papers: 51 on machine-learned potentials, 16 on reactive chemistry, nine on molecular crystals, five on automation and agents, four on free energies and three on metal nanoparticles."
+    ],
+    [
+     {
+      "paper": "doi:10.26434/chemrxiv.15014829"
+     },
+     ", Kawanaka et al., ChemRxiv."
+    ],
+    [
+     {
+      "paper": "doi:10.1038/s41524-026-02418-x"
+     },
+     ", Tompa et al., npj Computational Materials."
+    ],
+    [
+     {
+      "paper": "doi:10.26434/chemrxiv.15014875"
+     },
+     ", Vangheluwe et al., ChemRxiv."
+    ]
+   ],
+   "papers": [
+    "doi:10.26434/chemrxiv.15014829",
+    "doi:10.1038/s41524-026-02418-x",
+    "doi:10.26434/chemrxiv.15014875",
+    "doi:10.26434/chemrxiv.15014204",
+    "doi:10.26434/chemrxiv.15013859",
+    "doi:10.26434/chemrxiv.15014789",
+    "doi:10.1021/acs.cgd.6c01613",
+    "doi:10.26434/chemrxiv.15013884",
+    "arxiv:2612.26398",
+    "arxiv:2612.30066",
+    "arxiv:2612.34656",
+    "doi:10.1021/acs.jcim.6c03686",
+    "arxiv:2612.23782",
+    "doi:10.1021/acs.cgd.6c01285",
+    "doi:10.26434/chemrxiv-2025-t1gtk",
+    "doi:10.26434/chemrxiv.15014523",
+    "arxiv:2612.31292",
+    "arxiv:2612.36853",
+    "doi:10.1021/acs.jpclett.6c03411",
+    "doi:10.1021/acsomega.6c04355",
+    "doi:10.26434/chemrxiv.15013887",
+    "arxiv:2612.26332",
+    "arxiv:2612.38088",
+    "doi:10.1021/acsanm.6c03788",
+    "arxiv:2612.32585",
+    "doi:10.1002/aisy.70652",
+    "doi:10.1002/aisy.70706",
+    "doi:10.1021/acs.chemmater.6c02411",
+    "doi:10.1021/acs.jcim.6c02807",
+    "doi:10.1088/1361-648x/aed0fe",
+    "arxiv:2612.21444",
+    "arxiv:2612.32636",
+    "arxiv:2612.33792",
+    "doi:10.1021/acs.jctc.6c01475",
+    "arxiv:2612.24245",
+    "arxiv:2612.28723",
+    "arxiv:2612.29862",
+    "arxiv:2612.31586",
+    "arxiv:2612.39015",
+    "doi:10.1002/adfm.80255",
+    "doi:10.1038/s43588-026-01074-x",
+    "doi:10.26434/chemrxiv.15014067",
+    "doi:10.26434/chemrxiv.15014096",
+    "doi:10.26434/chemrxiv.15014808",
+    "arxiv:2612.19415",
+    "arxiv:2612.21153",
+    "arxiv:2612.37106",
+    "arxiv:2612.38284",
+    "arxiv:2612.41086",
+    "doi:10.1021/acs.chemrev.6c00401",
+    "doi:10.1021/acs.jctc.6c01990",
+    "doi:10.1021/acs.jpcc.6c05885",
+    "doi:10.1039/d6dd00446f",
+    "doi:10.26434/chemrxiv.15012574",
+    "doi:10.26434/chemrxiv.15014565",
+    "doi:10.26434/chemrxiv.15014719",
+    "arxiv:2612.18175",
+    "arxiv:2612.19205",
+    "arxiv:2612.21088",
+    "arxiv:2612.23832",
+    "arxiv:2612.30432",
+    "arxiv:2612.31644",
+    "arxiv:2612.34559",
+    "doi:10.1002/advs.78930",
+    "arxiv:2612.17999",
+    "arxiv:2612.18623",
+    "arxiv:2612.19022",
+    "arxiv:2612.19902",
+    "arxiv:2612.20227",
+    "arxiv:2612.27597",
+    "arxiv:2612.29459",
+    "arxiv:2612.32965",
+    "arxiv:2612.33914",
+    "arxiv:2612.34669",
+    "arxiv:2612.37931",
+    "arxiv:2612.40116",
+    "arxiv:2612.40392",
+    "doi:10.1016/j.commatsci.2026.115314",
+    "doi:10.1021/acs.cgd.6c01776",
+    "doi:10.1021/acs.jctc.6c02480",
+    "doi:10.1021/acs.jpclett.6c03337",
+    "doi:10.1021/acsnano.6c21075",
+    "doi:10.1038/s43588-026-01106-6",
+    "doi:10.1039/d6cp02437h",
+    "doi:10.1039/d6dd00858e",
+    "doi:10.1088/3050-287x/aece26",
+    "doi:10.26434/chemrxiv.15013867",
+    "doi:10.26434/chemrxiv.15014020"
+   ],
+   "by": "pattern"
+  }
+ ],
+ "papers": [
+  {
+   "id": "arxiv:2612.41086",
+   "title": "DAIMON: label-free transfer learning for interatomic potentials and electronic couplings across chemical spaces",
+   "source": "arXiv",
+   "authors": [
+    "Neel Misciasci",
+    "Lars van Dorf",
+    "Andreas Triantafyllopoulos",
+    "Ioannis Kouroudis"
+   ],
+   "url": "https://arxiv.org/abs/2612.41086",
+   "date": "2026-12-24",
+   "summary": "Here we present DAIMON (Domain Adapted Invariant Molecular Observables Network), a data-efficient framework that uses domain adaptation to learn domain-invariant molecular representations, enabling generalization to unseen molecules.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "arxiv:2612.40392",
+   "title": "Diversity-Aware Genetic Sampling with Machine Learned Interatomic Potential Aided Generative Low-Energy Structure Search of Chemically Disordered Alloy",
+   "source": "arXiv",
+   "authors": [
+    "Suman Chabri",
+    "Gautam Anand"
+   ],
+   "url": "https://arxiv.org/abs/2612.40392",
+   "date": "2026-12-24",
+   "summary": "We combine a tabulated Gaussian approximation potential (tabGAP) with a diversity-aware Genetic Algorithm-Based Atomistic Sampling Protocol (GAASP) to explore the potential energy landscape of the refractory MoNbTaVW high-entropy alloy.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.40116",
+   "title": "Quantum-Enhanced Machine-Learned Force Fields: A Hybrid End-to-End Workflow for Precursor Design in Semiconductor Atomic Layer Deposition",
+   "source": "arXiv",
+   "authors": [
+    "Justin Provazza",
+    "Peder Lyngby",
+    "Alireza Marefat Khah",
+    "Christoffer Egeberg",
+    "Alexis Hocken",
+    "Joshua Goings",
+    "Luning Zhao",
+    "Martin Roetteler"
+   ],
+   "url": "https://arxiv.org/abs/2612.40116",
+   "date": "2026-12-24",
+   "summary": "Here, we triage configurations for targeted reference calculations and use a multifidelity machine learning framework to combine sparse high fidelity energies, including QC-AFQMC energies obtained with trial states prepared on a QPU, with dense DFT energies and forces.",
+   "more": 2,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.39015",
+   "title": "Fusion of Molecular Experts: Large Language Models for Multi-Objective Photoswitch Design",
+   "source": "arXiv",
+   "authors": [
+    "Marcel König",
+    "Franziska S. -C. Lissel",
+    "Kristian Kersting",
+    "Michael A. Kraus",
+    "Dominik L. Michels"
+   ],
+   "url": "https://arxiv.org/abs/2612.39015",
+   "date": "2026-12-23",
+   "summary": "We examine this for molecular solar thermal energy storage, where photoswitches must balance competing properties.",
+   "more": 0,
+   "topic": "Automation and agents",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "arxiv:2612.38284",
+   "title": "Development of Ab-initio Bond-Order Force Field for Molecular Dynamics Simulations of Antimonene Polymorphs Using Reinforcement Learning",
+   "source": "arXiv",
+   "authors": [
+    "Partha Sarathi Dutta",
+    "Aditya Koneru",
+    "Adil Muhammed",
+    "Sukriti Manna",
+    "Henry Chan",
+    "Troy Loeffler",
+    "Kiran Sasikumar",
+    "Subramanian KRS Sankaranarayanan"
+   ],
+   "url": "https://arxiv.org/abs/2612.38284",
+   "date": "2026-12-23",
+   "summary": "Here, in this study, we employed a hierarchical multi-reward reinforcement learning approach based on continuous action Monte Carlo tree search (c-MCTS) to find the optimal Tersoff potential parameters for modeling antimonene.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "arxiv:2612.38088",
+   "title": "Phase Diagram Construction Using Universal Machine Learning Interatomic Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Kareem Abdelmaqsoud",
+    "Karim Gadelrab"
+   ],
+   "url": "https://arxiv.org/abs/2612.38088",
+   "date": "2026-12-23",
+   "summary": "Here, we evaluate four uMLIPs by computing the Al--Ge and Al--Si binary phase diagrams alongside the Al--Ge--Si ternary eutectic valley using thermodynamic integration.",
+   "more": 0,
+   "topic": "Free energies",
+   "added": "2026-12-25",
+   "score": 7
+  },
+  {
+   "id": "arxiv:2612.37931",
+   "title": "Atom-Wise Capacity Scaling Shifts the Accuracy--Cost Frontier for Machine Learning Force Fields",
+   "source": "arXiv",
+   "authors": [
+    "Joshua Futterer",
+    "Johannes Maeß",
+    "J. Thorben Frank",
+    "Klaus-Robert Müller",
+    "Wolfgang Wenzel",
+    "Stefan Chmiela"
+   ],
+   "url": "https://arxiv.org/abs/2612.37931",
+   "date": "2026-12-22",
+   "summary": "We address the architectural origin of this trade-off and reconsider how model capacity is allocated within equivariant architectures.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.37106",
+   "title": "CatPaw: an agentic system for computational catalysis through graph engineering",
+   "source": "arXiv",
+   "authors": [
+    "Situo Zhang",
+    "Xuanze Lin",
+    "Lu Chen",
+    "Xianyang Zhang",
+    "Zichen Zhu",
+    "Hanqi Li",
+    "Bo Chen",
+    "Xueqing Gong"
+   ],
+   "url": "https://arxiv.org/abs/2612.37106",
+   "date": "2026-12-22",
+   "summary": "Here we introduce CatPaw, an autonomous multi-agent system for end-to-end computational studies in catalysis.",
+   "more": 3,
+   "topic": "Automation and agents",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "arxiv:2612.36853",
+   "title": "Scaling Hessian Interatomic Potentials via Self-Distillation",
+   "source": "arXiv",
+   "authors": [
+    "Andreas Burger",
+    "Nikolaj Rønne",
+    "Luca Thiede",
+    "Austin H. Cheng",
+    "Abdulrahman Aldossary",
+    "Nandita Vijaykumar",
+    "Varinia Bernales",
+    "Arghya Bhowmik"
+   ],
+   "url": "https://arxiv.org/abs/2612.36853",
+   "date": "2026-12-22",
+   "summary": "We present HIP-UMA and HIP-Orb, which attach equivariant Hessian heads to frozen UMA and OrbMol backbones without altering energies or forces.",
+   "more": 2,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 8
+  },
+  {
+   "id": "arxiv:2612.34669",
+   "title": "PathRefiner: One-Step Reaction Path Refinement Driven by Physical Drift Fields",
+   "source": "arXiv",
+   "authors": [
+    "Shunbo Hu",
+    "Zhuo Chen",
+    "Tianhao Su"
+   ],
+   "url": "https://arxiv.org/abs/2612.34669",
+   "date": "2026-12-21",
+   "summary": "Here, we introduce PathRefiner, a one-step reaction-path refinement model driven by physical drift fields without requiring pre-optimized MEPs or reference TS geometries, relying instead on first-order force signals from an external PES during training.",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.34656",
+   "title": "MACE-MPC: A Transferable Machine-Learning Interatomic Potential for Monolayer-Protected Metal Nanoclusters",
+   "source": "arXiv",
+   "authors": [
+    "Vikas Tiwari",
+    "Rishu",
+    "Vishwas Tiwari",
+    "Tarak Karmakar"
+   ],
+   "url": "https://arxiv.org/abs/2612.34656",
+   "date": "2026-12-21",
+   "summary": "Here we introduce MACE-MPC, a transferable short-range machine-learning potential trained on a chemically diverse dataset of Au-, Ag- and Cu-based nanoclusters, heterometallic compositions, and diverse ligand chemistries.",
+   "more": 0,
+   "topic": "Metal nanoparticles",
+   "added": "2026-12-25",
+   "score": 10
+  },
+  {
+   "id": "arxiv:2612.34559",
+   "title": "Quantum-Aware Fifth-Generation High-Dimensional Neural Network Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Alexander L. M. Knoll",
+    "Maite Böhm",
+    "Jörg Behler"
+   ],
+   "url": "https://arxiv.org/abs/2612.34559",
+   "date": "2026-12-21",
+   "summary": "Here, we overcome this limitation by introducing a quantum-aware fifth-generation high-dimensional neural network potential (5G-HDNNP) based on descriptors which carry explicit information about the electronic structure, making them physically interpretable.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "arxiv:2612.33914",
+   "title": "A Scale-Normalized Riemannian Descriptor Metric for Potential Energy Surface Exploration",
+   "source": "arXiv",
+   "authors": [
+    "Rohit Goswami"
+   ],
+   "url": "https://arxiv.org/abs/2612.33914",
+   "date": "2026-12-21",
+   "summary": "Here, we present a Riemannian metric obtained by pulling symmetry-invariant descriptors back through their analytic Jacobians, regularized in closed form by Oracle Approximating Shrinkage.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.33792",
+   "title": "Rate Is Not Transport: Proton-Transfer Correlations Limit Hydroxide Diffusion under Water Scarcity",
+   "source": "arXiv",
+   "authors": [
+    "Muhammad Nawaz Qaisrani",
+    "Jonas Hänseroth",
+    "Mark E. Tuckerman",
+    "Christian Dreßler"
+   ],
+   "url": "https://arxiv.org/abs/2612.33792",
+   "date": "2026-12-21",
+   "summary": "We analyze multi-nanosecond simulations with machine-learned interatomic potentials of near first-principles accuracy for aqueous KOH at six concentrations (0.56-17.89 M, 333 K) and an AEM at six hydration levels (lambda = 5-50 aqueous oxygens per cationic group, 350 K).",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 4
+  },
+  {
+   "id": "arxiv:2612.32965",
+   "title": "auto-MLWFs: an agent skill for automated construction of maximally localized Wannier functions from VASP calculations",
+   "source": "arXiv",
+   "authors": [
+    "Shengqiao Wang",
+    "Fu Li",
+    "Jiahao Xie",
+    "Xixiang Zhang",
+    "Xin He",
+    "Hongbin Zhang",
+    "Chen Shen",
+    "Lijun Zhang"
+   ],
+   "url": "https://arxiv.org/abs/2612.32965",
+   "date": "2026-12-20",
+   "summary": "We present auto-MLWFs, an agent skill that takes a converged self-consistent VASP calculation to an accepted Wannier90 model.",
+   "more": 0,
+   "topic": "Automation and agents",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.32636",
+   "title": "What Do Foundation Potentials Know About XANES and EXAFS?",
+   "source": "arXiv",
+   "authors": [
+    "Xiangyu Yin",
+    "Nina Andrejevic",
+    "Juanjuan Huang",
+    "Shelly Kelly",
+    "Mathew Cherukara"
+   ],
+   "url": "https://arxiv.org/abs/2612.32636",
+   "date": "2026-12-19",
+   "summary": "Finally, we demonstrate how the trained models can be used by recovering bond and lattice distortions in a hematite example.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 4
+  },
+  {
+   "id": "arxiv:2612.32585",
+   "title": "Foundation force fields as thermodynamic potentials",
+   "source": "arXiv",
+   "authors": [
+    "Samuel Sahel-Schackis",
+    "Ken-ichi Nomura",
+    "Aiichiro Nakano",
+    "Matthias F. Kling",
+    "Thomas Linker"
+   ],
+   "url": "https://arxiv.org/abs/2612.32585",
+   "date": "2026-12-19",
+   "summary": "We introduce DIAL, a Differentiable Input Adapter for Learned potentials, which feeds any number of scalar or vector conditions into a pretrained equivariant network through fine-tuning.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 6
+  },
+  {
+   "id": "arxiv:2612.31644",
+   "title": "Lone-Pair-Driven Phase Transitions in CsGeBr3: Exchange-Correlation Effects via Machine-Learned Interatomic Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Priyanka Deswal",
+    "Erik Fransson",
+    "Ethan Berger",
+    "Apinya Ngoipala",
+    "Sangita Dutta",
+    "Paul Erhart",
+    "Julia Wiktor"
+   ],
+   "url": "https://arxiv.org/abs/2612.31644",
+   "date": "2026-12-18",
+   "summary": "Here, we use large-scale molecular dynamics simulations with machine-learned interatomic potentials trained on semilocal and hybrid density-functional theory data to understand the effects of simulation protocol and exchange-correlation functional.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "arxiv:2612.31586",
+   "title": "A symmetry-breaking defect in diamond as a stringent test for machine-learned potentials",
+   "source": "arXiv",
+   "authors": [
+    "Xiaoya Chang",
+    "Yongchao Wu",
+    "Arsalan Hashemi",
+    "Mikko Karttunen",
+    "Mikko Alava",
+    "Tapio Ala-Nissila"
+   ],
+   "url": "https://arxiv.org/abs/2612.31586",
+   "date": "2026-12-18",
+   "summary": "Here, we construct a dataset of nitrogen-related defects in diamond and compare the performance of MLIPs trained from scratch with that of foundation models used both with and without fine-tuning.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "arxiv:2612.31292",
+   "title": "A comprehensive benchmark for water with foundation machine learned interatomic potentials",
+   "source": "arXiv",
+   "authors": [
+    "Scott Kaiser",
+    "Yuxing Peng",
+    "Franco Pellegrini",
+    "Aidan Lindsay",
+    "Kuntal Ghosh",
+    "Christopher Knight",
+    "Emine Kucukbenli",
+    "Gregory A. Voth"
+   ],
+   "url": "https://arxiv.org/abs/2612.31292",
+   "date": "2026-12-18",
+   "summary": "We benchmark here a number of frontier FMLIPs against experiment, established water potentials, and coupled-cluster energies, while examining thermodynamics, liquid structure, transport, and collective orientational correlations.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 8
+  },
+  {
+   "id": "arxiv:2612.30432",
+   "title": "Machine learning interatomic potentials for electrochemistry: Merging GRACE with ACKS2 charge equilibration",
+   "source": "arXiv",
+   "authors": [
+    "Linus C. Erhard",
+    "Johannes Schörghuber",
+    "Liangzhao Huang",
+    "Yury Lysogorskiy",
+    "Aleix Comas-Vives",
+    "Ralf Drautz",
+    "Georg K. H. Madsen"
+   ],
+   "url": "https://arxiv.org/abs/2612.30432",
+   "date": "2026-12-18",
+   "summary": "We show that the model is able to appropriately differentiate between metallic and dielectric response.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "arxiv:2612.30066",
+   "title": "PhononAgent: Efficient and Autonomous Phonon Calculations via Fine-Tuning of Machine-Learned Force Fields",
+   "source": "arXiv",
+   "authors": [
+    "Shuang Hu",
+    "Ruoyu Wang",
+    "Yuxiang Gao",
+    "Hongyu Wu",
+    "Fengyu Xie",
+    "Zhicheng Zhong"
+   ],
+   "url": "https://arxiv.org/abs/2612.30066",
+   "date": "2026-12-18",
+   "summary": "Here, we introduce PhononAgent, a framework that combines few-shot fine-tuning of machine-learned force fields (MLFFs) with a large language model (LLM)-based agent.",
+   "more": 0,
+   "topic": "Automation and agents",
+   "added": "2026-12-25",
+   "score": 10
+  },
+  {
+   "id": "arxiv:2612.29862",
+   "title": "A machine-learned potential for charged defects in chalcogenide semiconductors",
+   "source": "arXiv",
+   "authors": [
+    "Md Habibur Rahman",
+    "Yi Yang",
+    "Brian DeCost",
+    "Arun Mannodi-Kanakkithodi"
+   ],
+   "url": "https://arxiv.org/abs/2612.29862",
+   "date": "2026-12-18",
+   "summary": "Here, we present DefectNet, a charge-aware machine-learned interatomic potential fine-tuned from the TECE foundation model on a DFT library of 7,184 bulk structures of II-VI, I-III-VI2, and I2-II-IV-VI4 chalcogenide semiconductors, and a total of 15,853 defect charge states.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "arxiv:2612.28723",
+   "title": "Towards more accurate transferable machine-learned interatomic potentials: chemistry-dependent errors in organic liquid thermodynamics",
+   "source": "arXiv",
+   "authors": [
+    "Imogen Daisy Smith",
+    "Marcello Sega"
+   ],
+   "url": "https://arxiv.org/abs/2612.28723",
+   "date": "2026-12-17",
+   "summary": "Here, we use MACE-OFF24(M), a short-range transferable force field for organic molecules, to evaluate density, isothermal compressibility, volumetric expansion coefficient, enthalpy of vaporisation and surface tension, starting from a benchmark of 146 neat organic solvents from the Virtual Chemistry database.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "arxiv:2612.29459",
+   "title": "Deep machine learning interatomic potential for vanadium oxide",
+   "source": "arXiv",
+   "authors": [
+    "Jemal Yimer Damte",
+    "Hassan Ataalite",
+    "Jiri Houska"
+   ],
+   "url": "https://arxiv.org/abs/2612.29459",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.27597",
+   "title": "Configurational clustering before first principles labeling enables compact machine-learning interatomic potential datasets",
+   "source": "arXiv",
+   "authors": [
+    "Raphael Matozo Tromer",
+    "Jhionathan de Lima",
+    "Carlos Maciel de Oliveira Bastos",
+    "Alexandre Cavalheiro Dias",
+    "Leander Michels",
+    "Cristiano Francisco Woellner",
+    "Luiz Antônio Ribeiro Junior"
+   ],
+   "url": "https://arxiv.org/abs/2612.27597",
+   "date": "2026-12-16",
+   "summary": "Here, we introduce phonon-inspired k-means (PI-kmeans), a workflow for systematically reducing large configurational ensembles before expensive first-principles labeling.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.26398",
+   "title": "Chemistry and System Size Determine the Deployment of Fine-Tuned NEP89 and MatterSim Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Jiayu Tang",
+    "Rong Sun",
+    "Jibao Lu"
+   ],
+   "url": "https://arxiv.org/abs/2612.26398",
+   "date": "2026-12-16",
+   "summary": "We benchmark base NEP89 and MatterSim on 9,989 OQMD crystals and compare base and fine-tuned models across five target systems.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 10
+  },
+  {
+   "id": "arxiv:2612.26332",
+   "title": "Universal machine-learning potentials for solvation chemistry with r2SCAN accuracy",
+   "source": "arXiv",
+   "authors": [
+    "Markus Fasching",
+    "Qianjun Xu",
+    "Natalie E. Hooven",
+    "Rosa Verni",
+    "Simin Liu",
+    "Cesare Malosso",
+    "Michele Ceriotti"
+   ],
+   "url": "https://arxiv.org/abs/2612.26332",
+   "date": "2026-12-16",
+   "summary": "We compare the universal potential PET-MAD-1.5 with PET-SOL, fine-tuned on MAD-SOL, on properties from excess molar volumes to pair correlation functions.",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 7
+  },
+  {
+   "id": "arxiv:2612.24245",
+   "title": "Machine-Learning Interatomic Potentials for Heavy-Element Adsorption: Hg on Graphene as a First Step Toward Superheavy Elements",
+   "source": "arXiv",
+   "authors": [
+    "Shiladitya Karmakar",
+    "Miroslav Iliaš",
+    "Dipayan Sen"
+   ],
+   "url": "https://arxiv.org/abs/2612.24245",
+   "date": "2026-12-15",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "arxiv:2612.23832",
+   "title": "FACTO-ACKS2: A charge-density-informed machine learning interatomic potential for reactive electrode-electrolyte interfaces",
+   "source": "arXiv",
+   "authors": [
+    "Taiping Hu",
+    "Runze Liu",
+    "Li Fu",
+    "Chang Han",
+    "Siyuan Liu",
+    "Tianze Zheng",
+    "Sheng Gong",
+    "Bin Jin"
+   ],
+   "url": "https://arxiv.org/abs/2612.23832",
+   "date": "2026-12-15",
+   "summary": "Here we introduce FACTO-ACKS2, a charge-density-informed framework that couples a local equivariant FACTO model with our proposed core-valence Atom-Condensed Kohn-Sham DFT Approximated to Second Order (ACKS2) nonlocal self-consistent electrostatic module.",
+   "more": 4,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "arxiv:2612.23782",
+   "title": "Revisiting delta-learning for reliable adaptation of universal interatomic potentials",
+   "source": "arXiv",
+   "authors": [
+    "Wenwen Li",
+    "Nontawat Charoenphakdee",
+    "Yuta Tsuboi",
+    "So Takamoto"
+   ],
+   "url": "https://arxiv.org/abs/2612.23782",
+   "date": "2026-12-15",
+   "summary": "Here we revisit delta-learning as a simple adaptation strategy, adding an independent, lightweight moment tensor correction to a frozen pretrained MACE potential.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 9
+  },
+  {
+   "id": "arxiv:2612.21444",
+   "title": "Beyond Energies and Forces: Latent Representations of Foundation Interatomic Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Liping Liu",
+    "Pranoy Ray",
+    "Andrea Darù",
+    "Hongliang Xin",
+    "Laura Gagliardi"
+   ],
+   "url": "https://arxiv.org/abs/2612.21444",
+   "date": "2026-12-14",
+   "summary": "Here we investigate whether the information contained in these models can be used to predict properties for which they were not explicitly trained.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 4
+  },
+  {
+   "id": "arxiv:2612.21153",
+   "title": "Tunable Unbound Clouds for Interatomic Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Can Polat",
+    "Mustafa Kurban",
+    "Erchin Serpedin",
+    "Hasan Kurban"
+   ],
+   "url": "https://arxiv.org/abs/2612.21153",
+   "date": "2026-12-13",
+   "summary": "We introduce TUCIP (Tunable Unbound Clouds for Interatomic Potentials), a conservative O(3)-equivariant potential that learns both from energies and forces alone.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "arxiv:2612.21088",
+   "title": "Wisevolve Potential Trainer: Sub-Hour Training of NEP and qNEP Models on a Single GPU",
+   "source": "arXiv",
+   "authors": [
+    "Hekai Bu",
+    "Zheyong Fan"
+   ],
+   "url": "https://arxiv.org/abs/2612.21088",
+   "date": "2026-12-13",
+   "summary": "We present the Wisevolve Potential Trainer (WPT), CUDA-native software for training the neuroevolution potential (NEP) and the neuroevolution potential with dynamic charges (qNEP).",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "arxiv:2612.20227",
+   "title": "A machine-learned embedded-atom potential with spin-dependent angular terms for magnetostructural transformations",
+   "source": "arXiv",
+   "authors": [
+    "Felipe Hawthorne",
+    "Cristiano F. Woellner",
+    "Ronaldo Rodrigues Pelá"
+   ],
+   "url": "https://arxiv.org/abs/2612.20227",
+   "date": "2026-12-12",
+   "summary": "Here, we introduce SpinEAM, a machine-learning potential for collinear spins whose energy is the sum of four physically motivated contributions: an embedded-atom term, a Heisenberg exchange, and non-magnetic and magnetic angular interactions.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.19902",
+   "title": "Distance-Dependent Angular Resolution for Equivariant Interatomic Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Ansar Khangeldin",
+    "Gergo Ignacz",
+    "Bernard Ghanem"
+   ],
+   "url": "https://arxiv.org/abs/2612.19902",
+   "date": "2026-12-12",
+   "summary": "We introduce radial gates with learnable cutoff radii that adapt angular resolution to interatomic distance within each message-passing block.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.19415",
+   "title": "MLIP Embeddings Predict Extraordinary Material Properties",
+   "source": "arXiv",
+   "authors": [
+    "Luis Carretero López",
+    "Nofit Segal",
+    "Sathya Edamadaka",
+    "Rafael Gómez-Bombarelli"
+   ],
+   "url": "https://arxiv.org/abs/2612.19415",
+   "date": "2026-12-11",
+   "summary": "Here, we test whether the representations learned by machine learning interatomic potentials (MLIPs) support this out-of-support (OOS) prediction.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "arxiv:2612.19022",
+   "title": "PolyCoSci: A Recurrent Agent Harness for Polymer Discovery with Molecular Dynamics",
+   "source": "arXiv",
+   "authors": [
+    "Guoyue Xu",
+    "Renzheng Zhang",
+    "Yuhan Liu",
+    "Sobin Alosious",
+    "Mengzhao Jia",
+    "Zehong Wang",
+    "Qian Ouyang",
+    "Yanfang Ye"
+   ],
+   "url": "https://arxiv.org/abs/2612.19022",
+   "date": "2026-12-11",
+   "summary": "Here, we present PolyCoSci, a recurrent agent harness in which a large language model (LLM) agent starts each search round from the results of earlier rounds, mimicking what a domain expert would do.",
+   "more": 2,
+   "topic": "Automation and agents",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.18623",
+   "title": "Sparse Mixture of Experts for Accelerating Machine-Learned Interatomic Potentials",
+   "source": "arXiv",
+   "authors": [
+    "Nicholas Casetti",
+    "Connor Coley"
+   ],
+   "url": "https://arxiv.org/abs/2612.18623",
+   "date": "2026-12-11",
+   "summary": "Here, we develop a sparse MoE graph-free transformer MLIP by converting the feed-forward layers of a trained dense model into smaller experts, routing each atom to a single expert per layer.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.18175",
+   "title": "Hidden Freedom in Machine-Learned Charges: Subsystem Chemical Potential Fixes Charge Transfer",
+   "source": "arXiv",
+   "authors": [
+    "Zhenzhu Li"
+   ],
+   "url": "https://arxiv.org/abs/2612.18175",
+   "date": "2026-12-11",
+   "summary": "We show that energies and forces of neutral cells fix the capacitance between the subsystems but leave the charge transfer undetermined in both magnitude and direction, while including atomic partial charges as training targets repairs only the direction.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "arxiv:2612.17999",
+   "title": "Pretrained Machine Learning Potential Descriptors Improve NMR Shielding Predictions for Large Molecules",
+   "source": "arXiv",
+   "authors": [
+    "Ryoichi Uchiyama",
+    "Yuya Nakajima",
+    "Yuta Tanaka",
+    "Junji Seino"
+   ],
+   "url": "https://arxiv.org/abs/2612.17999",
+   "date": "2026-12-11",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "arxiv:2612.19205",
+   "title": "High-Dimensional Neural Network Potentials for Silicon/Graphene Interfaces, Graphene, and Bulk Silicon",
+   "source": "arXiv",
+   "authors": [
+    "Rumana Hasan",
+    "Dibakar Datta"
+   ],
+   "url": "https://arxiv.org/abs/2612.19205",
+   "date": "2026-12-11",
+   "summary": "To address this, we develop three high-dimensional neural network potentials (HDNNPs) based on atom-centered symmetry functions for amorphous Si/graphene interfaces, graphene, and bulk Si, trained on DFT and ab initio molecular dynamics reference data.",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "doi:10.1038/s43588-026-01106-6",
+   "title": "Transferable machine learning interatomic potential for Pd-catalyzed cross-coupling reactions",
+   "source": "Nature Computational Science",
+   "authors": [
+    "Dylan M. Anstine",
+    "Roman Zubatiuk",
+    "Liliana C. Gallegos",
+    "Robert S. Paton",
+    "Olaf Wiest",
+    "Benjamin Nebgen",
+    "Travis Jones",
+    "Gabe Gomes"
+   ],
+   "url": "https://doi.org/10.1038/s43588-026-01106-6",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 2,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1021/acs.jcim.6c02807",
+   "title": "Data-Efficient Construction of Material-Specific Machine-Learning Interatomic Potentials from Ab Initio Molecular Dynamics Trajectories",
+   "source": "Journal of Chemical Information and Modeling",
+   "authors": [
+    "Jonas Hänseroth",
+    "Christian Dreßler"
+   ],
+   "url": "https://doi.org/10.1021/acs.jcim.6c02807",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 5
+  },
+  {
+   "id": "doi:10.1021/acsanm.6c03788",
+   "title": "Cross-Geometry Transferability Assessment of Universal Machine Learning Interatomic Potentials: From Bulk Materials to Atomic Nanowires",
+   "source": "ACS Applied Nano Materials",
+   "authors": [
+    "Pedro H. M. Zanineli",
+    "Bruno Focassio",
+    "Gabriel R. Schleder"
+   ],
+   "url": "https://doi.org/10.1021/acsanm.6c03788",
+   "date": "2026-12-24",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 7
+  },
+  {
+   "id": "doi:10.1016/j.commatsci.2026.115314",
+   "title": "Phonon-mediated thermal transport in nanocrystalline silicon using machine-learning interatomic potentials",
+   "source": "Computational Materials Science",
+   "authors": [
+    "Houssem Rezgui",
+    "Catalina Coll Benejam",
+    "Clivia M. Sotomayor Torres",
+    "Miguel Pruneda"
+   ],
+   "url": "https://doi.org/10.1016/j.commatsci.2026.115314",
+   "date": "2026-12-15",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1021/acs.jcim.6c03686",
+   "title": "Benchmarking Universal Machine-Learning Interatomic Potentials for Temperature-Dependent Elasticity of Binary and High-Entropy Refractory Carbides",
+   "source": "Journal of Chemical Information and Modeling",
+   "authors": [
+    "Miroslav Lebeda",
+    "Jan Drahokoupil",
+    "Šimon Svoboda",
+    "Petr Vlčák"
+   ],
+   "url": "https://doi.org/10.1021/acs.jcim.6c03686",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 10
+  },
+  {
+   "id": "doi:10.1021/acs.jpclett.6c03411",
+   "title": "Can Universal Machine-Learning Interatomic Potentials Capture Small Polarons? A Geometry-Based Benchmark in Transition-Metal Oxides",
+   "source": "The Journal of Physical Chemistry Letters",
+   "authors": [
+    "Vladislav Korostelev",
+    "Pjotrs Žguns",
+    "Konstantin Klyukin"
+   ],
+   "url": "https://doi.org/10.1021/acs.jpclett.6c03411",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 8
+  },
+  {
+   "id": "doi:10.1039/d6dd00446f",
+   "title": "Fast training of bespoke Open Force Field valence parameters using machine learning interatomic potentials",
+   "source": "Digital Discovery",
+   "authors": [
+    "Finlay Clark",
+    "Thomas Pope",
+    "Sarah Maier",
+    "Simon Boothroyd",
+    "Joshua Horton",
+    "Kevin Ryczko",
+    "Andrea Bortolato",
+    "Daniel Cole"
+   ],
+   "url": "https://doi.org/10.1039/d6dd00446f",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Free energies",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "doi:10.1021/acs.chemrev.6c00401",
+   "title": "Machine Learning Interatomic Potentials for Accurate, Large-Scale Simulations of Materials",
+   "source": "Chemical Reviews",
+   "authors": [
+    "Tsz Wai Ko",
+    "Runze Liu",
+    "Atul C. Thakur",
+    "Zihan Yu",
+    "Yury Lysogorskiy",
+    "Luis Barroso-Luque",
+    "Chi Chen",
+    "Ralf Drautz"
+   ],
+   "url": "https://doi.org/10.1021/acs.chemrev.6c00401",
+   "date": "2026-12-21",
+   "summary": "",
+   "more": 1,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "doi:10.1002/aisy.70652",
+   "title": "MLIPAudit: Benchmarking Machine Learning Interatomic Potentials on Downstream Chemical and Biomolecular Tasks",
+   "source": "Advanced Intelligent Systems",
+   "authors": [
+    "Leon Wehrhan",
+    "Lucien Walewski",
+    "Massimo Bortone",
+    "Marco Carobene",
+    "Marie Bluntzer",
+    "Heloise Chomet",
+    "Jules Tilly",
+    "Christoph Brunken"
+   ],
+   "url": "https://doi.org/10.1002/aisy.70652",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 1,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 6
+  },
+  {
+   "id": "doi:10.1039/d6dd00858e",
+   "title": "Machine-learning interatomic potentials provide transferable physicochemical representations for molecular p K a prediction",
+   "source": "Digital Discovery",
+   "authors": [
+    "Qiaolin Gou",
+    "Qun Su",
+    "Hui Zhang",
+    "Mengzhe Dai",
+    "Yu Kang",
+    "Chang-Yu Hsieh",
+    "Huanxiang Liu",
+    "Jike Wang"
+   ],
+   "url": "https://doi.org/10.1039/d6dd00858e",
+   "date": "2026-12-11",
+   "summary": "",
+   "more": 1,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1021/acs.chemmater.6c02411",
+   "title": "Assessing Universal Machine-Learned Interatomic Potentials for Carbon Capture Simulations",
+   "source": "Chemistry of Materials",
+   "authors": [
+    "Thiago Reschützegger",
+    "Guillaume Maurin",
+    "Cíntia Soares",
+    "Natan Padoin",
+    "Felipe Lopes Oliveira"
+   ],
+   "url": "https://doi.org/10.1021/acs.chemmater.6c02411",
+   "date": "2026-12-20",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 5
+  },
+  {
+   "id": "doi:10.1021/acs.jctc.6c01990",
+   "title": "Machine-Learned Interatomic Forces as Inference-Time Physical Guidance for All-Atom Diffusion Peptide Design",
+   "source": "Journal of Chemical Theory and Computation",
+   "authors": [
+    "Biao Zeng",
+    "Youyi Song",
+    "Jinfeng Liu"
+   ],
+   "url": "https://doi.org/10.1021/acs.jctc.6c01990",
+   "date": "2026-12-22",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "doi:10.1021/acsnano.6c21075",
+   "title": "Scenario-Adaptive Learning Enables Generalizable Machine-Learning Potential across Complex Solid-State Electrolytes",
+   "source": "ACS Nano",
+   "authors": [
+    "Yiwei You",
+    "Fangfang Zhang",
+    "Zhiwen Min",
+    "Zirui Wang",
+    "Xin Guo",
+    "Shunqing Wu",
+    "Yuanmiao Sun",
+    "Hui-Ming Cheng"
+   ],
+   "url": "https://doi.org/10.1021/acsnano.6c21075",
+   "date": "2026-12-22",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1002/aisy.70706",
+   "title": "When Does a Foundation Model Help? Process‐Specific Reliability of Machine‐Learned Interatomic Potentials",
+   "source": "Advanced Intelligent Systems",
+   "authors": [
+    "Yi Cao",
+    "Peter Mastracco",
+    "Yile Wu",
+    "Victor Wu",
+    "Joshitha Pilla",
+    "Paulette Clancy"
+   ],
+   "url": "https://doi.org/10.1002/aisy.70706",
+   "date": "2026-12-20",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 6
+  },
+  {
+   "id": "doi:10.1021/acs.jctc.6c02480",
+   "title": "Voltage-Embedded Equivariant Machine Learning Potential for Open System Simulations",
+   "source": "Journal of Chemical Theory and Computation",
+   "authors": [
+    "Yiming Guan",
+    "Rongzhi Gao",
+    "ChiYung Yam",
+    "GuanHua Chen",
+    "Ziyang Hu"
+   ],
+   "url": "https://doi.org/10.1021/acs.jctc.6c02480",
+   "date": "2026-12-23",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1088/1361-648x/aed0fe",
+   "title": "Dynamics and transport in LiF using classical and machine learned interatomic potentials",
+   "source": "Journal of Physics: Condensed Matter",
+   "authors": [
+    "Harvey Lawrence Devereux",
+    "Margaret-Ann Withington",
+    "Alin Elena",
+    "Cillian Cockrell",
+    "Kostya Trachenko"
+   ],
+   "url": "https://doi.org/10.1088/1361-648x/aed0fe",
+   "date": "2026-12-18",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 5
+  },
+  {
+   "id": "doi:10.1021/acs.jpclett.6c03337",
+   "title": "A Multielement Reactive Machine Learning Potential for Complex Systems in Heterogeneous Catalysis",
+   "source": "The Journal of Physical Chemistry Letters",
+   "authors": [
+    "Xingai Chen",
+    "Xiaoyan Fu",
+    "Panfeng Ji",
+    "Yi Song",
+    "Zhongwei Zhang",
+    "Peijun Hu"
+   ],
+   "url": "https://doi.org/10.1021/acs.jpclett.6c03337",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1002/advs.78930",
+   "title": "ORION: A Reactive Machine‐Learning Potential From Integrated Top‐Down and Bottom‐Up Chemical‐Space Sampling",
+   "source": "Advanced Science",
+   "authors": [
+    "Zherui Chen",
+    "Jiayu Zhang",
+    "Yuxuan Tian",
+    "Zhoulin Liu",
+    "Sining Dai",
+    "Yanghui Li",
+    "Cong Chen",
+    "Dingyuan Tang"
+   ],
+   "url": "https://doi.org/10.1002/advs.78930",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 2,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 1
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014565",
+   "title": "CatalyticSkills: An Agent-Executable Framework for Machine Learning Interatomic Potential-Driven Homogeneous Catalyst Design and Evaluation",
+   "source": "ChemRxiv",
+   "authors": [
+    "Kun Tang",
+    "Yongwen Zhang",
+    "Yujing Zhao",
+    "Lei Zhang",
+    "Jian Du",
+    "Qingwei Meng",
+    "Qilei Liu"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014565/v1",
+   "date": "2026-12-21",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014096",
+   "title": "DeepScaleMD: A scalable molecular dynamics engine with machine-learned interatomic potentials",
+   "source": "ChemRxiv",
+   "authors": [
+    "Sangjae Seo"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014096/v1",
+   "date": "2026-12-16",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014020",
+   "title": "PILAR: Potential-Informed Local Atomic Representations for Constant-Potential Machine- Learning Force Fields",
+   "source": "ChemRxiv",
+   "authors": [
+    "Zhenyu Ren",
+    "Yun-Ze Qiu",
+    "Hai Xiao"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014020/v1",
+   "date": "2026-12-15",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014875",
+   "title": "Which atoms hold the ligand? PEG diamine on Bi–Pt nanoparticles for radiotherapy, from DFT and the fine-tuned MACE-MH-1 machine-learning foundation potential",
+   "source": "ChemRxiv",
+   "authors": [
+    "Raphaël Vangheluwe",
+    "Carine Clavaguéra",
+    "Dominik Domin",
+    "Nguyen-Thi Van-Oanh"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014875/v1",
+   "date": "2026-12-24",
+   "summary": "",
+   "more": 0,
+   "topic": "Metal nanoparticles",
+   "added": "2026-12-25",
+   "score": 20
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014523",
+   "title": "Comparing reaction free energy profiles via data-efficient adaptation of general-purpose interatomic potentials",
+   "source": "ChemRxiv",
+   "authors": [
+    "Pedro J. Buigues",
+    "Umberto Raucci",
+    "Luigi Bonati"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014523/v1",
+   "date": "2026-12-21",
+   "summary": "",
+   "more": 0,
+   "topic": "Free energies",
+   "added": "2026-12-25",
+   "score": 9
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014067",
+   "title": "Beyond the Static Picture of Area-Selective Atomic Layer Deposition with Machine Learning Potentials",
+   "source": "ChemRxiv",
+   "authors": [
+    "Paul Philipp Wellmann",
+    "Julia Westermayr",
+    "Ralf Tonner-Zech"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014067/v1",
+   "date": "2026-12-16",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15012574",
+   "title": "Accuracy and Limits of Pretrained Interatomic Potentials Across Molecular Reaction Pathways",
+   "source": "ChemRxiv",
+   "authors": [
+    "Austin Ellis",
+    "Ryan Morelock",
+    "Soumendu Bagchi",
+    "Antonio M. dos Santos",
+    "Monojoy Goswami",
+    "Jacek Jakowski",
+    "Jingsong Huang",
+    "Panchapakesan Ganesh"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15012574/v2",
+   "date": "2026-12-23",
+   "summary": "",
+   "more": 1,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "doi:10.26434/chemrxiv-2025-t1gtk",
+   "title": "Computational Methods for Solvation Free Energy: From Classical and Quantum Chemistry Approaches to Machine Learning and Neural Quantum States",
+   "source": "ChemRxiv",
+   "authors": [
+    "Chengze Yang"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv-2025-t1gtk/v7",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Free energies",
+   "added": "2026-12-25",
+   "score": 9
+  },
+  {
+   "id": "doi:10.1088/3050-287x/aece26",
+   "title": "Specialized machine learning force fields for materials dynamics",
+   "source": "AI for Science",
+   "authors": [
+    "Yue Wu",
+    "Haoyu Wan",
+    "Yuan Tian",
+    "Deng Pan",
+    "Mingwei Chen"
+   ],
+   "url": "https://doi.org/10.1088/3050-287x/aece26",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1039/d6cp02437h",
+   "title": "Machine-learning forcefield molecular dynamics simulations of TMAO zwitterion solvation",
+   "source": "Physical Chemistry Chemical Physics",
+   "authors": [
+    "Xufeng Liu",
+    "Pranab Sarker",
+    "Size Zheng",
+    "Yi Liu",
+    "Tao Wei"
+   ],
+   "url": "https://doi.org/10.1039/d6cp02437h",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.1021/acs.jpcc.6c05885",
+   "title": "Large-Scale Atomistic Simulations of Lithium Diffusion in a Graphite Anode with a Machine Learning Force Field",
+   "source": "The Journal of Physical Chemistry C",
+   "authors": [
+    "Jianli Cheng",
+    "James M. Stevenson",
+    "Garvit Agarwal",
+    "John L. Weber",
+    "Leif D. Jacobson",
+    "Karl Leswing",
+    "Mathew D. Halls"
+   ],
+   "url": "https://doi.org/10.1021/acs.jpcc.6c05885",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "doi:10.1021/acs.jctc.6c01475",
+   "title": "Capturing Many-Body Effects for Metal Ions in Aqueous Phase through Developing Specialized Machine Learning Force Fields",
+   "source": "Journal of Chemical Theory and Computation",
+   "authors": [
+    "Madelyn Smith",
+    "Pengfei Li"
+   ],
+   "url": "https://doi.org/10.1021/acs.jctc.6c01475",
+   "date": "2026-12-21",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 4
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014808",
+   "title": "Analytically Compiled Fast Force Fields for Molecular Dynamics",
+   "source": "ChemRxiv",
+   "authors": [
+    "Boyu Wu"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014808/v1",
+   "date": "2026-12-23",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014789",
+   "title": "Quantifying How Non-Covalent Interactions Shape the Dynamics and Mechanics of Molecular Crystals",
+   "source": "ChemRxiv",
+   "authors": [
+    "Mateusz Mojsak",
+    "Elfi Kraka",
+    "Adam A. L. Michalchuk"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014789/v1",
+   "date": "2026-12-23",
+   "summary": "",
+   "more": 0,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 13
+  },
+  {
+   "id": "doi:10.1021/acsomega.6c04355",
+   "title": "Comparing Neural-Network Potential Workflows for Proton Diffusion in Y-Doped BaZrO3",
+   "source": "ACS Omega",
+   "authors": [
+    "Long Yang",
+    "Atsushi Ishikawa"
+   ],
+   "url": "https://doi.org/10.1021/acsomega.6c04355",
+   "date": "2026-12-11",
+   "summary": "",
+   "more": 0,
+   "topic": "Reactive chemistry",
+   "added": "2026-12-25",
+   "score": 8
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014719",
+   "title": "Accelerated Discovery and Atomistic Validation of Refractory High-Entropy Alloys in the Al-Cr-Mo-Nb-Ti-Zr System via Physics-Informed Screening and Graph Neural Network Potentials",
+   "source": "ChemRxiv",
+   "authors": [
+    "Ihor Henovskyi"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014719/v1",
+   "date": "2026-12-22",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 2
+  },
+  {
+   "id": "doi:10.1002/adfm.80255",
+   "title": "Reversible Thermofluorochromism of Single‐Crystal Hosts With Co‐Crystal Polymorph Microdomains",
+   "source": "Advanced Functional Materials",
+   "authors": [
+    "Wenjing Hu",
+    "Xueyong Huang",
+    "Ruixuan Zhang",
+    "Shuaipeng Han",
+    "Shuzhen Li"
+   ],
+   "url": "https://doi.org/10.1002/adfm.80255",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "doi:10.1021/acs.cgd.6c01613",
+   "title": "Pressure-Enabled Access to an Unusual Molecular Conformation in Hydrochlorothiazide: Bridging Experiment and Crystal Structure Prediction",
+   "source": "Crystal Growth & Design",
+   "authors": [
+    "Suse S. Bebiano",
+    "Martin R. Ward",
+    "Wilson A. Crichton",
+    "Nico Giordano",
+    "Kenneth Shankland",
+    "Claire Wilson",
+    "Iain D. H. Oswald"
+   ],
+   "url": "https://doi.org/10.1021/acs.cgd.6c01613",
+   "date": "2026-12-23",
+   "summary": "",
+   "more": 0,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 12
+  },
+  {
+   "id": "doi:10.1021/acs.cgd.6c01285",
+   "title": "Halogen Effects on the Thermodynamic Stability of Molecular Crystals",
+   "source": "Crystal Growth & Design",
+   "authors": [
+    "Sandeep Singh",
+    "Shruti Sangwan",
+    "Monu",
+    "Debasis Pal",
+    "Samar Layek",
+    "Tapas Goswami",
+    "Sushil Kumar",
+    "Anamika Mukhopadhyay"
+   ],
+   "url": "https://doi.org/10.1021/acs.cgd.6c01285",
+   "date": "2026-12-23",
+   "summary": "",
+   "more": 2,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 9
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014829",
+   "title": "GenPaCH: MLIP-Driven Crystal Structure Prediction with Generation-based Parent Selection and a Contact-Based Descriptor",
+   "source": "ChemRxiv",
+   "authors": [
+    "Norito Kawanaka",
+    "Vic Austen",
+    "Kazuhiro J. Fujimoto",
+    "Takeshi Yanai"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014829/v1",
+   "date": "2026-12-24",
+   "summary": "",
+   "more": 0,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 22
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15014204",
+   "title": "Unified Development of Polarization-Embedded Hybrid Ab Initio/Empirical Force-Fields for Crystal Structure Prediction",
+   "source": "ChemRxiv",
+   "authors": [
+    "Benjamin I. Tan",
+    "Yizu Zhang",
+    "David H. Bowskill",
+    "Adam Keates",
+    "Isaac J. Sugden",
+    "Constantinos C. Pantelides",
+    "Claire S. Adjiman"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014204/v1",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 14
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15013884",
+   "title": "Pathway-dependent thermal transformations of glycine-derived BTA solvates: insights from NMR crystallography and crystal structure prediction",
+   "source": "ChemRxiv",
+   "authors": [
+    "Kacper Drużbicki",
+    "Tomasz Pawlak",
+    "Irena Bąk-Sypień",
+    "Piotr Paluch",
+    "Justyna Zając",
+    "Rafał Dolot",
+    "Sławomir Kaźmierski",
+    "Filip Perlitius"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15013884/v1",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 3,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 12
+  },
+  {
+   "id": "doi:10.1021/acs.cgd.6c01776",
+   "title": "Tunable Photosensitive Responses of Organic Cocrystals via Polymorphism Engineering",
+   "source": "Crystal Growth & Design",
+   "authors": [
+    "Xifan Xu",
+    "Xueyong Huang",
+    "Jiayi Song",
+    "Shuzhen Li"
+   ],
+   "url": "https://doi.org/10.1021/acs.cgd.6c01776",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 0
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15013859",
+   "title": "Multitechnique Structure Solution of an Organic Electrode Material",
+   "source": "ChemRxiv",
+   "authors": [
+    "Harshan Reddy Gopidi",
+    "Alae Eddine Lakraychi",
+    "Jue Liu",
+    "Monal Bhatt",
+    "Ying Chen",
+    "Jiaqi Wang",
+    "Saul Lapidus",
+    "Joshua D. Bocarsly"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15013859/v1",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 4,
+   "topic": "Molecular crystals",
+   "added": "2026-12-25",
+   "score": 13
+  },
+  {
+   "id": "doi:10.1038/s41524-026-02418-x",
+   "title": "Fine-tuning MLIP foundation models: a systematic study using MACE",
+   "source": "npj Computational Materials",
+   "authors": [
+    "Tamás Lajos Tompa",
+    "Eszter Varga-Umbrich",
+    "Ilyes Batatia",
+    "Alin M. Elena",
+    "Noam Bernstein",
+    "Gábor Csányi"
+   ],
+   "url": "https://doi.org/10.1038/s41524-026-02418-x",
+   "date": "2026-12-17",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 20
+  },
+  {
+   "id": "doi:10.1038/s43588-026-01074-x",
+   "title": "A linear-scaling charge-aware foundation potential for atomistic simulations",
+   "source": "Nature Computational Science",
+   "authors": [
+    "Tsz Wai Ko",
+    "Runze Liu",
+    "Adesh Rohan Mishra",
+    "Zihan Yu",
+    "Ji Qi",
+    "Shyue Ping Ong"
+   ],
+   "url": "https://doi.org/10.1038/s43588-026-01074-x",
+   "date": "2026-12-11",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 3
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15013887",
+   "title": "Ytterbium-specific edits largely remove the Yb(III) bond-length excess that foundation potentials inherit from pseudopotential conventions",
+   "source": "ChemRxiv",
+   "authors": [
+    "Beichen Li"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15013887/v1",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 8
+  },
+  {
+   "id": "doi:10.26434/chemrxiv.15013867",
+   "title": "Tailoring Patterned Nanoparticle Localization on Janus Self-Assembled Monolayers via Ligand and Solvent Polarity",
+   "source": "ChemRxiv",
+   "authors": [
+    "Kush Kumar",
+    "Fuaadh Saneen PP",
+    "Miteshkumar Moirangthem",
+    "Amit Jaiswal",
+    "Santosh Kumar Meena"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15013867/v1",
+   "date": "2026-12-14",
+   "summary": "",
+   "more": 0,
+   "topic": "Metal nanoparticles",
+   "added": "2026-12-25",
+   "score": 0
+  }
+ ]
+}
