@@ -51,17 +51,17 @@ export function citationsFor(pub: PublicationRecord): CitationFormats {
   const stop = (s: string) => (s.endsWith('.') ? s : `${s}.`);
 
   const acsVenue = j
-    ? `${j.abbrev} ${pub.year}, ${j.volume} (${j.issue}), ${j.first}–${j.last}. DOI: ${doi}`
+    ? `${j.abbrev} ${pub.year}${j.volume ? `, ${j.volume} (${j.issue}), ${j.first}–${j.last}` : ''}. DOI: ${doi}`
     : thesis
       ? `Ph.D. Thesis, Sorbonne Université, Paris, ${pub.year}. ${url}`
       : `arXiv 2026, arXiv:${arxiv}. DOI: ${doi}`;
   const longVenue = j
-    ? `${j.name}, ${j.volume}(${j.issue}), ${j.first}–${j.last}. ${url}`
+    ? `${j.name}${j.volume ? `, ${j.volume}(${j.issue}), ${j.first}–${j.last}` : ''}. ${url}`
     : thesis
       ? `[Doctoral dissertation, Sorbonne Université]. ${url}`
       : `arXiv. ${url}`;
   const chicagoVenue = j
-    ? `${j.name} ${j.volume} (${j.issue}): ${j.first}–${j.last}. ${url}.`
+    ? `${j.name}${j.volume ? ` ${j.volume} (${j.issue}): ${j.first}–${j.last}` : ''}. ${url}.`
     : thesis
       ? `PhD diss., Sorbonne Université. ${url}.`
       : `arXiv:${arxiv}. ${url}.`;
@@ -72,7 +72,7 @@ export function citationsFor(pub: PublicationRecord): CitationFormats {
     ...names.map((n) => `AU  - ${n.last}, ${n.first}`),
     `PY  - ${pub.year}`,
     ...(j
-      ? [`T2  - ${j.name}`, `VL  - ${j.volume}`, `IS  - ${j.issue}`, `SP  - ${j.first}`, `EP  - ${j.last}`]
+      ? [`T2  - ${j.name}`, ...(j.volume ? [`VL  - ${j.volume}`, `IS  - ${j.issue}`, `SP  - ${j.first}`, `EP  - ${j.last}`] : [])]
       : [`PB  - ${thesis ? 'Sorbonne Université' : 'arXiv'}`]),
     ...(doi && !thesis ? [`DO  - ${doi}`] : []),
     `UR  - ${url}`,

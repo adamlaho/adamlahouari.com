@@ -27,7 +27,7 @@ export default async function Page() {
     <>
       <PageHeader
         title="Publications"
-        lead={`${PEER_REVIEWED.length} journal articles, ${preprints} ${preprints === 1 ? 'preprint' : 'preprints'}, a doctoral thesis and work in preparation.`}
+        lead={`${PEER_REVIEWED.length} journal articles, ${preprints ? `${preprints} ${preprints === 1 ? 'preprint' : 'preprints'}, ` : ''}a doctoral thesis and work in preparation.`}
       />
       <PublicationsList citations={citations} />
     </>

@@ -13,7 +13,7 @@ unit cell, keeps the lowest-energy frame of each cell, and writes
 
 A frame is kept only when its cell matches one in reference_cells.json: the
 crystals of Table S3 of the paper, and Forms II, IV and VIII of acridine
-(arXiv:2610.37597). To offer another crystal, add its cell to that file.
+(doi:10.1021/acs.cgd.6c01638). To offer another crystal, add its cell to that file.
 Look at the files before you
 publish them: delete, rename (the "label" field) or replace frames as you like.
 """

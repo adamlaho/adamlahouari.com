@@ -31,8 +31,8 @@ export interface PublicationRecord {
   bibtex: string;
   /** Plain-language account for the paper's own page. */
   summary?: string[];
-  /** Structured journal data for citation tags and generated references. */
-  journal?: { name: string; abbrev: string; volume: string; issue: string; first: string; last: string };
+  /** Structured journal data for citation tags and generated references. No volume until the paper is in an issue. */
+  journal?: { name: string; abbrev: string; volume?: string; issue?: string; first?: string; last?: string };
 }
 
 export const PUBLICATIONS: PublicationRecord[] = [
@@ -199,6 +199,7 @@ export const PUBLICATIONS: PublicationRecord[] = [
       'Topological structure prediction recovers all seven known unsolvated forms with determined structures. Anharmonic free energies from a fine-tuned potential reproduce the observed order of stability and show that the landscape is shallow.',
       'Additives in the crystal can favour one form over another. That preference follows the energy cost of substituting the additive into each crystal, and the similarity between the packing of the additive and that of acridine.',
     ],
+    journal: { name: 'Crystal Growth & Design', abbrev: 'Cryst. Growth Des.' },
     title:
       'The Acridine Polymorph Landscape: Characterization and Selective Control by Additives',
     authors: [
@@ -213,27 +214,25 @@ export const PUBLICATIONS: PublicationRecord[] = [
       'Shtukenberg, A. G.',
       'Rogal, J.',
     ],
-    venue: 'arXiv:2610.37597, 2026. Under revision at Crystal Growth & Design.',
-    venueShort: 'arXiv',
+    venue: 'Crystal Growth & Design 2026, published online 25 December 2026.',
+    venueShort: 'CGD',
     year: 2026,
-    date: '2026-10',
-    venueColor: 'muted',
-    type: 'preprint',
+    date: '2026-12-25',
+    venueColor: 'accent',
+    type: 'journal',
     tags: ['Polymorphs', 'Free energy', 'REG-TI', 'Additives', 'MACE'],
     arxivUrl: 'https://arxiv.org/abs/2610.37597',
-    doiUrl: 'https://doi.org/10.48550/arXiv.2610.37597',
+    doiUrl: 'https://doi.org/10.1021/acs.cgd.6c01638',
     pdfUrl: 'https://arxiv.org/pdf/2610.37597',
     scholarTitle:
       'The Acridine Polymorph Landscape: Characterization and Selective Control by Additives',
-    bibtex: `@misc{lahouari2026acridine,
-  title        = {The Acridine Polymorph Landscape: Characterization and Selective Control by Additives},
-  author       = {Lahouari, Adam and Zhou, Hengyu and Galanakis, Nikolaos and Kilgour, Michael and Kuroshima, Daisuke and Han, Jihye and Kahr, Bart and Tuckerman, Mark E. and Shtukenberg, Alexander G. and Rogal, Jutta},
-  year         = {2026},
-  eprint       = {2610.37597},
-  archivePrefix= {arXiv},
-  primaryClass = {cond-mat.mtrl-sci},
-  doi          = {10.48550/arXiv.2610.37597},
-  note         = {Under revision at Crystal Growth \\& Design}
+    bibtex: `@article{lahouari2026acridine,
+  title   = {The Acridine Polymorph Landscape: Characterization and Selective Control by Additives},
+  author  = {Lahouari, Adam and Zhou, Hengyu and Galanakis, Nikolaos and Kilgour, Michael and Kuroshima, Daisuke and Han, Jihye and Kahr, Bart and Tuckerman, Mark E. and Shtukenberg, Alexander G. and Rogal, Jutta},
+  journal = {Crystal Growth \\& Design},
+  year    = {2026},
+  publisher = {American Chemical Society},
+  doi     = {10.1021/acs.cgd.6c01638}
 }`,
   },
   {

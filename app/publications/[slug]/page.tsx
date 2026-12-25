@@ -27,10 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     citation_publication_date: pub.date.replaceAll('-', '/'),
   };
   if (pub.journal) {
-    Object.assign(other, {
-      citation_journal_title: pub.journal.name, citation_volume: pub.journal.volume,
-      citation_issue: pub.journal.issue, citation_firstpage: pub.journal.first, citation_lastpage: pub.journal.last,
-    });
+    const { name, volume, issue, first, last } = pub.journal;
+    other.citation_journal_title = name;
+    if (volume && issue && first && last) {
+      Object.assign(other, { citation_volume: volume, citation_issue: issue, citation_firstpage: first, citation_lastpage: last });
+    }
   }
   if (doi) other.citation_doi = doi;
   if (pub.arxivUrl) other.citation_arxiv_id = pub.arxivUrl.split('/').pop()!;

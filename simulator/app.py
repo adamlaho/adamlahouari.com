@@ -684,7 +684,7 @@ with gr.Blocks(title="MolCryst Lab", fill_width=True) as demo:
             "Energies are potential energies. They do not include the thermal and entropy effects that decide "
             "which polymorph is stable at a given temperature.\n\n"
             "Please cite [MolCryst-MLIPs](https://doi.org/10.1021/acs.jctc.6c00735); for acridine, "
-            "[arXiv:2610.37597](https://arxiv.org/abs/2610.37597). The models are run with "
+            "[the acridine paper](https://doi.org/10.1021/acs.cgd.6c01638). The models are run with "
             "[TurboMACE](https://arxiv.org/abs/2612.15932)."
         )
 

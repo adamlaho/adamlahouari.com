@@ -8,8 +8,8 @@ export interface NewsItem {
 
 export const NEWS: NewsItem[] = [
   {
-    date: '2026-10', label: 'October 2026',
-    text: 'The acridine polymorph paper is on arXiv, including the crystal structure of Form VIII.',
+    date: '2026-12', label: 'December 2026',
+    text: 'The acridine polymorph paper is published in Crystal Growth & Design, with the crystal structure of Form VIII.',
     href: '/publications/acridine-2026',
   },
   {
