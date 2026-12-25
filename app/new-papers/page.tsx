@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader, Section } from '@/components/ui';
+import { ExplainedList } from '@/components/explained-list';
 import { PaperList } from '@/components/paper-list';
 import { PostText } from '@/components/paper-post';
 import { getPapers, longDate } from '@/lib/papers';
@@ -22,6 +23,7 @@ export default async function Page() {
         title="New papers"
         lead="What came out on machine-learned potentials, molecular crystals and the subjects around them. Updated every morning."
       />
+      <Section title="Explained"><ExplainedList limit={5} /></Section>
       {!feed && (
         <Section title="Today"><p>The list cannot be loaded right now. Please try again in a few minutes.</p></Section>
       )}

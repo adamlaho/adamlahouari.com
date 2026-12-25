@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Container, Ext, Field, Portrait, Section } from '@/components/ui';
 import { PolymorphAtlas } from '@/components/polymorph-atlas';
+import { ExplainedList } from '@/components/explained-list';
 import { PublicationRow } from '@/components/publication-row';
 import { TopicThumb } from '@/components/topic-thumb';
 import { SoftwareRow } from '@/components/software-row';
@@ -98,6 +99,8 @@ export default async function HomePage() {
           <Link href="/publications" className="link">All publications, with work in preparation</Link>
         </p>
       </Section>
+
+      <Section title="Papers explained"><ExplainedList limit={1} /></Section>
 
       {feed && (
         <Section title="New papers in the field">

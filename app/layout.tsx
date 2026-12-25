@@ -9,6 +9,7 @@ import { LINKS, PROFILE, SITE_URL } from '@/lib/site';
 import { PUBLICATIONS_BY_DATE } from '@/lib/publications';
 import { TALKS_BY_DATE } from '@/lib/talks';
 import { RESEARCH, researchHref } from '@/lib/research';
+import { EXPLAINED, explainedHref } from '@/lib/explained';
 import { SOFTWARE_PROJECTS } from '@/lib/software';
 import '../styles/globals.css';
 
@@ -79,6 +80,7 @@ const ENTRIES: CommandEntry[] = [
   ].map(([label, href]) => ({ group: 'Pages', label, href })),
   ...RESEARCH.map((r) => ({ group: 'Research', label: r.title, href: researchHref(r.slug) })),
   ...SOFTWARE_PROJECTS.map((p) => ({ group: 'Software', label: p.name, detail: p.tagline, href: `/software/${p.slug}` })),
+  ...EXPLAINED.map((e) => ({ group: 'Explained', label: e.title, href: explainedHref(e.slug) })),
   ...PUBLICATIONS_BY_DATE.map((p) => ({
     group: 'Papers',
     label: p.title,

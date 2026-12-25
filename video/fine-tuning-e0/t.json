@@ -1,0 +1,113 @@
+{
+"total": 74.78991666666667,
+"segs": [
+{
+"scene": 0,
+"cap": "Same AI model.\nSame training data.",
+"t0": 0.35,
+"t1": 2.873
+},
+{
+"scene": 0,
+"cap": "One simulation holds.\nThe other falls apart.",
+"t0": 3.033,
+"t1": 5.771
+},
+{
+"scene": 0,
+"cap": "The difference?\nA single setting.",
+"t0": 5.931,
+"t1": 7.515
+},
+{
+"scene": 1,
+"cap": "It is called E₀: the energy\nof one atom, all alone.",
+"t0": 8.125,
+"t1": 11.53
+},
+{
+"scene": 1,
+"cap": "The model starts from there,\nand learns the bonds on top.",
+"t0": 11.69,
+"t1": 14.763
+},
+{
+"scene": 2,
+"cap": "The shortcut: take an average\nfrom your data.",
+"t0": 15.373,
+"t1": 17.99
+},
+{
+"scene": 2,
+"cap": "But those atoms are already bonded.\nSo the bonds leak into E₀.",
+"t0": 18.15,
+"t1": 22.909
+},
+{
+"scene": 2,
+"cap": "For carbon it is wrong by 7 eV:\nabout two C–C bonds.",
+"t0": 23.069,
+"t1": 29.114
+},
+{
+"scene": 3,
+"cap": "A new study from the MACE\ndevelopers tested this on ice.",
+"t0": 29.724,
+"t1": 32.875
+},
+{
+"scene": 3,
+"cap": "With the average, all three methods\nbroke the crystal, at only 100 K.",
+"t0": 33.035,
+"t1": 38.306
+},
+{
+"scene": 3,
+"cap": "With E₀ corrected using the\nmodel itself, all three held.",
+"t0": 38.466,
+"t1": 42.211
+},
+{
+"scene": 4,
+"cap": "Second trap: good errors do\nnot mean a safe model.",
+"t0": 42.821,
+"t1": 45.996
+},
+{
+"scene": 4,
+"cap": "Simple fine-tuning: 34% impossible\nstructures. Before it: 10%.",
+"t0": 46.156,
+"t1": 52.513
+},
+{
+"scene": 4,
+"cap": "Replaying old training data\nbrings it back to about 10%.",
+"t0": 52.673,
+"t1": 56.433
+},
+{
+"scene": 5,
+"cap": "The doubts. Only one type of model,\ntested by a team that builds it.",
+"t0": 57.043,
+"t1": 61.565
+},
+{
+"scene": 5,
+"cap": "Stable means the ice did not break.\nNot that it melts when it should.",
+"t0": 61.725,
+"t1": 66.054
+},
+{
+"scene": 5,
+"cap": "And no crystal of a drug-like\nmolecule was tried.",
+"t0": 66.214,
+"t1": 69.148
+},
+{
+"scene": 6,
+"cap": "Before you blame the method,\ncheck your E₀.",
+"t0": 69.758,
+"t1": 72.43
+}
+]
+}

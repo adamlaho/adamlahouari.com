@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:A;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:M;src:url(mono.woff2);font-weight:100 800}
+@font-face{font-family:A;src:url(archivo-ext.woff2);font-weight:100 900;font-stretch:62% 125%;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2080-2089}
+body{margin:0;background:#000}canvas{display:block}</style><canvas id=c width=1080 height=1920></canvas><script>
+const g=c.getContext('2d'),W=1080,H=1920,C={bg:'#1d0b33',line:'#46305f',fg:'#f5effb',mut:'#bcaacf',y:'#f5c945',o:'#f28f42',p:'#ff6f9c',b:'#6fbcff'};
+let T,ICE;const load=async()=>{T=await(await fetch('t.json')).json();ICE=await(await fetch('ice.json')).json();await Promise.all(['600 60px A','700 60px A','500 40px M'].map(f=>document.fonts.load(f,'aE₀')));build()};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x<.5?4*x**3:1-(-2*x+2)**3/2},out=x=>1-(1-cl(x))**3;
+const txt=(s,x,y,z,col=C.fg,w=600,al='left',f='A')=>{g.font=`${w} ${z}px ${f}`;g.fillStyle=col;g.textAlign=al;s.split('\n').forEach((l,i)=>line(l,x,y+i*z*1.18,z,w,al,f))};
+const line=(l,x,y,z,w,al,f)=>{if(!l.includes('₀'))return g.fillText(l,x,y);const P=l.split('₀'),big=`${w} ${z}px ${f}`,sm=`${w} ${z*.62}px ${f}`;g.font=sm;const z0=g.measureText('0').width;g.font=big;const ws=P.map(q=>g.measureText(q).width),tot=ws.reduce((a,b)=>a+b,0)+z0*(P.length-1);let u=al=='center'?x-tot/2:al=='right'?x-tot:x;g.textAlign='left';P.forEach((q,i)=>{g.font=big;g.fillText(q,u,y);u+=ws[i];if(i<P.length-1){g.font=sm;g.fillText('0',u,y+z*.16);u+=z0}})};
+const box=(x,y,w,h,r,fill,st)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=3;g.stroke()}};
+const A=(a,f)=>{if(a<=0)return;g.save();g.globalAlpha*=cl(a);f();g.restore()};
+const ball=(x,y,r,col)=>{const q=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.35,col);q.addColorStop(1,shade(col));g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const shade=h=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*.55).toString(16).padStart(2,'0')).join('');
+// ice: whole water molecules, seen along c
+let mol=[];function build(){const m=[];for(let i=0;i<ICE.length;i+=3){m.push(ICE.slice(i,i+3))}
+ const xs=ICE.map(a=>a[1]),ys=ICE.map(a=>a[2]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ mol=m.map(w=>({o:[w[0][1]-cx,w[0][2]-cy,w[0][3]],h:[1,2].map(k=>[w[k][1]-w[0][1],w[k][2]-w[0][2]]),v:[rnd()-.5,rnd()-.5],r:rnd()*7,sp:rnd()*2-1,k:[rnd()-.5,rnd()-.5,rnd()-.5,rnd()-.5]})).filter(m=>m.o[2]<8).sort((a,b)=>a.o[2]-b.o[2])}
+function ice(X,Y,w,h,t,br){g.save();g.beginPath();g.roundRect(X,Y,w,h,18);g.clip();g.fillStyle='#160826';g.fill();const k=60;
+ const d=br*br;for(const m of mol){let x=X+w/2+(m.o[0]*1.0)*k+Math.sin(t*9+m.r)*3,y=Y+h/2+m.o[1]*k+Math.cos(t*8+m.r*2)*3;
+  x+=m.v[0]*d*420+(m.o[0]*k)*d*.35;y+=m.v[1]*d*420+(m.o[1]*k)*d*.2;const a=m.sp*d*7,ca=Math.cos(a),sa=Math.sin(a);if(x<X-60||x>X+w+60||y<Y-60||y>Y+h+60)continue;
+  const dep=.55+.45*cl(m.o[2]/7);g.globalAlpha=dep;
+  m.h.forEach((q,i)=>{let hx=(q[0]*ca-q[1]*sa)*k+m.k[2*i]*d*330,hy=(q[0]*sa+q[1]*ca)*k+m.k[2*i+1]*d*330;if(d<.25){g.strokeStyle='#d9d3e6';g.lineWidth=11;g.beginPath();g.moveTo(x,y);g.lineTo(x+hx,y+hy);g.stroke()}ball(x+hx,y+hy,14,'#f2eefa')});ball(x,y,25,'#fa5550')}
+ g.restore()}
+const at=i=>T.segs[i].t0;
+const head=(s,a=1)=>A(a,()=>txt(s,80,250,78,C.fg,700));
+const S=[
+ t=>{const b=ez((t-at(1)-1.2)/2.2);txt(t<at(2)?'Why does one\nice crystal break?':'One setting.',80,250,84,C.fg,700);
+  ice(80,430,920,400,t,0);ice(80,870,920,400,t,b);
+  A(out((t-at(1))*2),()=>{box(104,454,150,64,10,C.b);txt('holds',179,498,38,C.bg,700,'center')});A(b*2-.5,()=>{box(104,894,220,64,10,C.p);txt('falls apart',214,938,38,C.bg,700,'center')});
+  txt('Illustration, not simulation output',80,1312,28,C.mut,500)},
+ t=>{head('What is E₀?');const u=t-at(3),v=t-at(4),k=170;
+  A(out(u*2),()=>{const y=600,q=ez(v/1.2);const O=[540,y+20],h1=[540-330+(330-128)*q,y+20+100*q],h2=[540+330-(330-128)*q,y+20+100*q];
+   if(q>.95){g.strokeStyle=C.y;g.lineWidth=20;for(const h of [h1,h2]){g.beginPath();g.moveTo(...O);g.lineTo(...h);g.stroke()}}
+   ball(...h1,56,'#f2eefa');ball(...h2,56,'#f2eefa');ball(...O,92,'#fa5550')});
+  A(out(u*1.5-.6),()=>{box(80,900,560,130,14,C.b);txt('lone atoms: E₀',360,982,52,C.bg,700,'center')});
+  A(out(v*1.5),()=>{box(80+576,900,344,130,14,C.y);txt('bonds',828,982,52,C.bg,700,'center')});
+  A(out(v*1.5-.8),()=>{g.strokeStyle=C.fg;g.lineWidth=4;g.beginPath();g.moveTo(80,1064);g.lineTo(80,1084);g.lineTo(1000,1084);g.lineTo(1000,1064);g.stroke();txt('energy predicted by the model',540,1150,46,C.fg,600,'center')})},
+ t=>{const z=t-at(7);if(z<0){head('The shortcut');const v=ez((t-at(6)-1)/2.2);
+   A(out((t-at(5))*2),()=>{const P=[[330,560],[540,480],[750,560],[540,680]];g.lineWidth=20;g.strokeStyle=C.y;g.globalAlpha=1-.75*v;for(const [i,j] of [[0,1],[1,2],[1,3]]){g.beginPath();g.moveTo(...P[i]);g.lineTo(...P[j]);g.stroke()}g.globalAlpha=1;P.forEach((p,i)=>ball(...p,i==1?80:52,i==1?'#a79fb8':'#f2eefa'));
+    for(let i=0;i<12;i++){const f=cl(v*1.6-i*.05);if(f>0&&f<1){g.fillStyle=C.y;g.beginPath();g.arc(540+Math.sin(i*2.1)*150*(1-f),600+f*340,13,0,7);g.fill()}}
+    box(80,900,560,130,14,C.b);box(80+560-14,900,14+346*v,130,14,C.y);txt('average “E₀”',350,982,52,C.bg,700,'center');A(v*2-1,()=>txt('+ bonds',812,982,52,C.bg,700,'center'))})}
+  else{head('How wrong is E₀?');txt('Error on the energy of a lone atom, in eV',80,330,36,C.mut,500);const R=[['C',7.015,.299],['N',4.361,.473],['O',4.237,.680],['H',2.813,.181]];
+   R.forEach((r,i)=>{const y=420+i*200,f=out(z*1.1-i*.25);txt(r[0],80,y+90,76,C.fg,700);box(180,y,Math.max(8,690*r[1]/7.015*f),66,8,C.p);box(180,y+78,Math.max(8,690*r[2]/7.015*f),40,8,C.b);A(f*3-2,()=>{txt(r[1].toFixed(1),180+690*r[1]/7.015+16,y+52,52,C.p,700);txt(r[2].toFixed(1),180+690*r[2]/7.015+16,y+112,40,C.b,700)})});
+   box(80,1236,34,34,6,C.p);txt('average',130,1266,38,C.fg,600);box(360,1236,34,34,6,C.b);txt('corrected with the model',410,1266,38,C.fg,600)}},
+ t=>{head('Does the ice survive?');txt('100 K, 250 ps, models trained on 25 structures',80,330,36,C.mut,500);const a=t-at(9),b=t-at(10);
+  txt('average',560,470,46,C.p,700,'center');txt('corrected',860,470,46,C.b,700,'center');
+  [['Simple','all weights'],['LoRA','few weights'],['Replay','old data added']].forEach((r,i)=>{const y=520+i*240;box(80,y,920,210,16,'#2a1445');txt(r[0],116,y+100,60,C.fg,700);txt(r[1],116,y+154,34,C.mut,500);
+   A(out(a*2-1.6-i*.8),()=>{g.strokeStyle=C.p;g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(520,y+65);g.lineTo(600,y+145);g.moveTo(600,y+65);g.lineTo(520,y+145);g.stroke()});
+   A(out(b*2-1.6-i*.6),()=>{g.strokeStyle=C.b;g.lineWidth=20;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(812,y+108);g.lineTo(846,y+145);g.lineTo(910,y+65);g.stroke()})})},
+ t=>{head('Impossible structures');txt('500 random structures relaxed at 50 GPa',80,330,36,C.mut,500);const a=t-at(12),b=t-at(13);
+  [['Before fine-tuning',10.0,C.mut,a-3.6],['Simple fine-tuning',34.4,C.p,a-.6],['LoRA',57.4,C.p,a-1.4],['Replay, original labels',11.4,C.b,b],['Replay, model labels',8.6,C.b,b-.5]].forEach((r,i)=>{const y=410+i*172,f=out(r[3]*1.2);txt(r[0],80,y+36,42,r[3]>0?C.fg:C.mut,600);box(80,y+56,760,64,8,'#2a1445');if(f>0)box(80,y+56,760*r[1]/60*f,64,8,r[2]);A(f*3-2,()=>txt(Math.round(r[1])+' %',870,y+106,56,r[2]==C.mut?C.fg:r[2],700))})},
+ t=>{head('Three doubts');[['Only MACE','No other architecture tested,\nand the authors include its developers.'],['“Stable” is a low bar','Nothing broke, even up to 800 K.\nDid the ice melt? The paper does not say.'],['No molecular crystal but ice','Drug polymorphs differ by a few kJ/mol.\nThat was not tested.']].forEach((r,i)=>A(out((t-at(14+i))*1.8),()=>{const y=400+i*300;g.fillStyle=C.y;g.fillRect(80,y,10,220);txt(r[0],124,y+58,58,C.y,700);txt(r[1],124,y+128,42,C.fg,500)}))},
+ t=>{head('Check E₀ first');const u=t-at(17);A(out(u*2),()=>{box(80,420,920,330,18,'#120620',C.line);txt('Different DFT from the model’s?',120,500,42,C.mut,600);txt('--E0s estimated',120,580,58,C.y,600,'left','M');txt('or compute the lone atoms yourself',120,650,40,C.fg,500);txt('in MACE',120,712,34,C.mut,500)});
+  A(out(u*2-1),()=>{txt('Same DFT as the model’s?',120,860,42,C.mut,600);txt('--E0s foundation',120,940,58,C.y,600,'left','M')});
+  A(out(u*2-2.2),()=>{txt('Paper: Tompa et al.',80,1120,44,C.fg,600);txt('npj Computational Materials, 2026',80,1176,40,C.mut,500);txt('arXiv 2606.12704',80,1230,40,C.mut,500)})}];
+function draw(t){g.globalAlpha=1;g.fillStyle=C.bg;g.fillRect(0,0,W,H);let i=0;T.segs.forEach((s,k)=>{if(t>=s.t0-.25)i=k});const sc=T.segs[i].scene,first=T.segs.find(s=>s.scene==sc).t0-.25;
+ A(sc?ez((t-first)/.35):1,()=>S[sc](t));
+ const s=T.segs[i];const L=s.cap.split('\n');A(i?out((t-s.t0+.25)*6):1,()=>{L.forEach((l,k)=>txt(l,540,1440+k*68,53,C.fg,700,'center'))});
+ g.fillStyle=C.line;g.fillRect(80,1600,920,6);g.fillStyle=C.y;g.fillRect(80,1600,920*cl(t/T.total),6);
+ if(sc>1&&sc<6)txt('Data: Tompa et al. 2026',80,1660,28,C.mut,500);txt('adamlahouari-com.vercel.app',1000,1660,28,C.mut,500,'right')}
+window.ready=load();window.shot=(t,q=.93)=>{draw(t);return c.toDataURL('image/jpeg',q)};
+</script>

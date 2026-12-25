@@ -124,6 +124,11 @@ there. To change what is found, edit `TOPICS`, `BOOST` and the searches below th
 With an `ANTHROPIC_API_KEY` in the repository secrets (Settings, Secrets and variables, Actions),
 Claude writes the post from the abstracts. Without it, or if that fails, a fixed pattern is used.
 
+## Papers explained
+
+`lib/explained.ts` lists the posts; the text of each is a page in `app/explained/<slug>/`, and its video and cover are in
+`public/explained/`. How the videos are made is in `video/README.md`.
+
 ## Simulator
 
 `/simulate` embeds MolCryst Lab, a Hugging Face Space whose code is in
