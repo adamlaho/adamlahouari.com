@@ -25,7 +25,7 @@ from datetime import date, datetime, timedelta, timezone
 
 AGENT = "daily-papers/1.0"
 FIRST_DAYS, DAYS = 14, 7  # how far back to look: on the first run, then every day
-KEEP_DAYS, KEEP_POSTS = 60, 365
+KEEP_DAYS, KEEP_POSTS = 60, 365  # papers are shown for two months, posts for a year
 MODEL = "claude-haiku-5-5"
 
 POTENTIAL = (

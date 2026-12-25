@@ -10,6 +10,7 @@ import { CommandMenu, type CommandEntry } from './command-menu';
 const LINKS = [
   { name: 'Research', href: '/research' },
   { name: 'Publications', href: '/publications' },
+  { name: 'New papers', href: '/new-papers' },
   { name: 'Software', href: '/software' },
   { name: 'Talks', href: '/talks' },
   { name: 'CV', href: '/cv' },

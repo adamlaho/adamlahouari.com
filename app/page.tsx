@@ -10,6 +10,7 @@ import { PAPERS } from '@/lib/publications';
 import { getSoftwareProjects } from '@/lib/software';
 import { citationsFor, getScholarMetrics } from '@/lib/scholar';
 import { simulatorOnline } from '@/lib/simulator';
+import { getPapers, longDate } from '@/lib/papers';
 import { NEWS } from '@/lib/news';
 import { LINKS } from '@/lib/site';
 
@@ -19,8 +20,8 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 export const revalidate = 43200;
 
 export default async function HomePage() {
-  const [software, metrics, simulator] = await Promise.all([
-    getSoftwareProjects(), getScholarMetrics(), simulatorOnline(),
+  const [software, metrics, simulator, feed] = await Promise.all([
+    getSoftwareProjects(), getScholarMetrics(), simulatorOnline(), getPapers(),
   ]);
   const openAlex = metrics.source === 'openalex';
 
@@ -97,6 +98,18 @@ export default async function HomePage() {
           <Link href="/publications" className="link">All publications, with work in preparation</Link>
         </p>
       </Section>
+
+      {feed && (
+        <Section title="New papers in the field">
+          <p className="text-sm text-fg-muted">{longDate(feed.posts[0].date)}</p>
+          <h3 className="mt-1 text-lg font-semibold">
+            <Link href="/new-papers" className="hover:text-accent hover:underline underline-offset-4 decoration-1">{feed.posts[0].title}</Link>
+          </h3>
+          <p className="mt-2">
+            Collected every morning from arXiv, ChemRxiv and the journals. <Link href="/new-papers" className="link">Read today’s post</Link>
+          </p>
+        </Section>
+      )}
 
       <Section title="Software">
         {software.map((p) => <SoftwareRow key={p.id} project={p} />)}

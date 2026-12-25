@@ -30,7 +30,7 @@ All site content is centralised so there is exactly one place to edit:
 | `lib/site.ts`          | Name, email, ORCID, Scholar id, GitHub/LinkedIn — every external link |
 | `lib/publications.ts`  | Publication records with DOIs, arXiv ids and BibTeX          |
 | `lib/citations.ts`     | Builds ACS / APA / Chicago / RIS from each record            |
-| `lib/research.ts`      | The four research topics and the papers shown on each        |
+| `lib/research.ts`      | The research topics and the papers shown on each        |
 | `lib/news.ts`          | News items on the home page                                  |
 | `lib/polymorphs.ts`    | The 65 DFT cells (Table S3) and the accuracy tables          |
 | `lib/talks.ts`         | Talks and conference presentations                           |
@@ -113,6 +113,16 @@ hidden field that catches simple bots.
 | Thermodynamic integration | `components/ti-figure.tsx` | Harmonic case, exact |
 | Silver nanocrystal | `components/nanocrystal-figure.tsx` | Ideal fcc geometry, computed live |
 | AMLP stages | `components/pipeline-figure.tsx` | The six steps of the pipeline |
+
+## New papers
+
+`/new-papers` is updated every morning without a redeploy. `.github/workflows/papers.yml` runs
+`scripts/papers.py`, which searches arXiv and Crossref, keeps the papers that match the `TOPICS` in
+that file, writes a short post and saves everything on the `papers` branch. The page reads it from
+there. To change what is found, edit `TOPICS`, `BOOST` and the searches below them, and push.
+
+With an `ANTHROPIC_API_KEY` in the repository secrets (Settings, Secrets and variables, Actions),
+Claude writes the post from the abstracts. Without it, or if that fails, a fixed pattern is used.
 
 ## Simulator
 
