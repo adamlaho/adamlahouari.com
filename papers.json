@@ -1,30 +1,40 @@
 {
- "updated": "2026-12-25T06:51:17+00:00",
+ "updated": "2026-12-25T06:58:25+00:00",
  "posts": [
   {
    "date": "2026-12-25",
-   "title": "88 new papers, most on machine-learned potentials",
+   "title": "89 new papers, most on machine-learned potentials",
    "parts": [
     [
-     "This first list covers the last two weeks and has 88 papers: 51 on machine-learned potentials, 16 on reactive chemistry, nine on molecular crystals, five on automation and agents, four on free energies and three on metal nanoparticles."
+     "This first list covers the last two weeks and has 89 papers: 52 on machine-learned potentials, 16 on reactive chemistry, nine on molecular crystals, five on automation and agents, four on free energies and three on metal nanoparticles."
     ],
     [
+     "The closest match is ",
      {
       "paper": "doi:10.26434/chemrxiv.15014829"
      },
-     ", Kawanaka et al., ChemRxiv."
+     " by Kawanaka et al. (ChemRxiv)."
     ],
     [
+     "Close behind is ",
      {
       "paper": "doi:10.1038/s41524-026-02418-x"
      },
-     ", Tompa et al., npj Computational Materials."
+     " by Tompa et al. (npj Computational Materials)."
     ],
     [
+     "On machine-learned potentials, ",
      {
-      "paper": "doi:10.26434/chemrxiv.15014875"
+      "paper": "arxiv:2612.26398"
      },
-     ", Vangheluwe et al., ChemRxiv."
+     " by Tang et al. (arXiv): “We benchmark base NEP89 and MatterSim on 9,989 OQMD crystals and compare base and fine-tuned models across five target systems.”"
+    ],
+    [
+     "On automation and agents, ",
+     {
+      "paper": "arxiv:2612.30066"
+     },
+     " by Hu et al. (arXiv): “Here, we introduce PhononAgent, a framework that combines few-shot fine-tuning of machine-learned force fields (MLFFs) with a large language model (LLM)-based agent.”"
     ]
    ],
    "papers": [
@@ -36,6 +46,7 @@
     "doi:10.26434/chemrxiv.15014789",
     "doi:10.1021/acs.cgd.6c01613",
     "doi:10.26434/chemrxiv.15013884",
+    "doi:10.26434/chemrxiv.15014831",
     "arxiv:2612.26398",
     "arxiv:2612.30066",
     "arxiv:2612.34656",
@@ -121,6 +132,24 @@
   }
  ],
  "papers": [
+  {
+   "id": "doi:10.26434/chemrxiv.15014831",
+   "title": "Interfacial Water, Oxygen Coverage, and Sulfonic Acid Contact Govern Pt Detachment at Nafion/Pt(111) Interfaces: Insights from a Fine-Tuned Machine-Learned Potential",
+   "source": "ChemRxiv",
+   "authors": [
+    "Hinsch Jack",
+    "Tomoki Inari",
+    "Zhe Zhu",
+    "Kazushi Fujimoto"
+   ],
+   "url": "https://doi.org/10.26434/chemrxiv.15014831/v1",
+   "date": "2026-12-24",
+   "summary": "",
+   "more": 0,
+   "topic": "Machine-learned potentials",
+   "added": "2026-12-25",
+   "score": 12
+  },
   {
    "id": "arxiv:2612.41086",
    "title": "DAIMON: label-free transfer learning for interatomic potentials and electronic couplings across chemical spaces",
