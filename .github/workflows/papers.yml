@@ -1,0 +1,44 @@
+# Collects new papers every morning and stores them on the `papers` branch. The website reads
+# them from there, so main gets no daily commits. It can also be started from the Actions tab.
+name: Daily papers
+on:
+  schedule:
+    - cron: '43 10 * * *' # 05:43 in New York in winter, 06:43 in summer
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/papers.py, .github/workflows/papers.yml]
+permissions:
+  contents: write
+concurrency: papers
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the current list
+        run: |
+          if git fetch --depth 1 origin papers; then
+            git worktree add --detach ../papers FETCH_HEAD
+          else
+            git worktree add --detach ../papers
+            git -C ../papers checkout --orphan papers
+            git -C ../papers rm -rfq .
+          fi
+      - name: Look for new papers
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -o pipefail
+          python3 -u scripts/papers.py ../papers/papers.json 2>&1 | tee ../papers/last-run.txt
+      - name: Save
+        working-directory: ../papers
+        run: |
+          # Vercel must not build this branch.
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Papers of $(date -u +%F)"
+          git push origin HEAD:refs/heads/papers
