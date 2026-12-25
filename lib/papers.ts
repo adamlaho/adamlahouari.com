@@ -41,6 +41,8 @@ export async function getPapers(): Promise<PaperFeed | null> {
     const res = await fetch(SOURCE, { next: { revalidate: 1800 } });
     if (!res.ok) return null;
     const feed = (await res.json()) as PaperFeed;
+    // Latest day first, and the closest match first within a day.
+    feed.papers.sort((a, b) => b.added.localeCompare(a.added) || b.score - a.score);
     return feed.posts.length ? feed : null;
   } catch {
     return null;

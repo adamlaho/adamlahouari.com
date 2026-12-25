@@ -96,7 +96,7 @@ def clean(text: str) -> str:
     text = re.sub(r"\\[,;:! ]", " ", text)
     text = re.sub(r"\\([A-Za-z]+|[%&])", lambda m: SYMBOLS.get(m[1], ""), text)
     text = re.sub(r"[_^]\{([^{}]*)\}", r"\1", text)
-    text = re.sub(r"[${}]", "", text)
+    text = re.sub(r"[${}]", "", text).replace("---", "—").replace("--", "–")
     text = re.sub(r"(?<=\w)[_^](?=\w)", "", text)
     return " ".join(text.split())
 
@@ -220,14 +220,19 @@ def write_post(today: str, papers: list[dict], first: bool) -> dict:
     else:
         opening = f"{count(n).capitalize()} new {noun} since the last post{',' if len(order) == 1 else ':'} {listed}."
     parts: list[list] = [[opening]]
-    picks, seen = [], {}
-    for p in papers:  # three papers, at most two on one topic
-        if len(picks) < 3 and seen.get(p["topic"], 0) < 2:
-            picks.append(p)
-            seen[p["topic"]] = seen.get(p["topic"], 0) + 1
-    for p in picks:
-        said = p["summary"]
-        parts.append([{"paper": p["id"]}, f", {names(p)}, {p['source']}" + (f": “{said}”" if said else ".")])
+    # The two closest papers, then two more that arXiv gives a sentence for, on other topics if possible.
+    def about(start: str, p: dict) -> list:
+        said = f": “{p['summary']}”" if p["summary"] else "."
+        return [start, {"paper": p["id"]}, f" by {names(p)} ({p['source']}){said}"]
+
+    best = papers[:2]
+    parts += [about(start, p) for start, p in zip(("The closest match is ", "Close behind is "), best)]
+    quoted: list[dict] = []
+    for new_topic in (True, False):
+        for p in papers:
+            if len(quoted) < 2 and p["summary"] and p not in best and p not in quoted and (not new_topic or p["topic"] not in {q["topic"] for q in quoted}):
+                quoted.append(p)
+    parts += [about(f"On {small(p['topic'])}, ", p) for p in quoted]
     return {"date": today, "title": title, "parts": parts, "papers": [p["id"] for p in papers], "by": "pattern"}
 
 
@@ -284,12 +289,13 @@ def update(store: dict, found: list[dict], now: datetime) -> dict:
         p["summary"] = main_sentence(p["abstract"]) if p["source"] == "arXiv" else ""
         p["authors"], p["more"] = p["authors"][:8], max(0, len(p["authors"]) - 8)
         new.append({**p, "topic": name, "added": today, "score": score(p["title"], p["abstract"], name)})
+    new.sort(key=lambda p: (-p["score"], p["id"]))
     print(f"{len(new)} new papers", flush=True)
-    for p in sorted(new, key=lambda p: (-p["score"], p["id"])):
+    for p in new:
         print(f"  {p['score']:3d} {p['topic'][:22]:22s} {p['source'][:26]:26s} {p['title'][:120]}")
 
     posts, papers = store["posts"], store["papers"]
-    if new:
+    if new or (posts and posts[0]["date"] == today):
         earlier = []
         if posts and posts[0]["date"] == today:  # a second run on one day rewrites that day's post
             earlier = [p for p in papers if p["added"] == today]

@@ -106,7 +106,7 @@ export default async function HomePage() {
             <Link href="/new-papers" className="hover:text-accent hover:underline underline-offset-4 decoration-1">{feed.posts[0].title}</Link>
           </h3>
           <p className="mt-2">
-            Collected every morning from arXiv, ChemRxiv and the journals. <Link href="/new-papers" className="link">Read today’s post</Link>
+            Collected every morning from arXiv, ChemRxiv and the journals. <Link href="/new-papers" className="link">Read the latest post</Link>
           </p>
         </Section>
       )}
