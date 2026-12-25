@@ -34,6 +34,7 @@ export function PublicationRow({ pub, citations }: { pub: PublicationRecord; cit
       </p>
       <p className="mt-1 text-sm">
         <em>{pub.venue}</em>
+        {pub.specialIssue && <> Special issue “{pub.specialIssue}”.</>}
       </p>
       {(links.length > 0 || Boolean(citations)) && (
         <p className="mt-2 text-sm flex flex-wrap gap-x-5 gap-y-1">

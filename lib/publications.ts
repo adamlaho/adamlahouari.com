@@ -15,6 +15,8 @@ export interface PublicationRecord {
   authors: string[];
   /** Full citation line. */
   venue: string;
+  /** Title of the special issue the paper belongs to. */
+  specialIssue?: string;
   /** Badge label. */
   venueShort: string;
   year: number;
@@ -215,6 +217,7 @@ export const PUBLICATIONS: PublicationRecord[] = [
       'Rogal, J.',
     ],
     venue: 'Crystal Growth & Design 2026, published online 25 December 2026.',
+    specialIssue: 'Theory Meets Experiment in Molecular Crystals: Celebrating the Career of Prof. Sally Price FRS',
     venueShort: 'CGD',
     year: 2026,
     date: '2026-12-25',
@@ -232,7 +235,8 @@ export const PUBLICATIONS: PublicationRecord[] = [
   journal = {Crystal Growth \\& Design},
   year    = {2026},
   publisher = {American Chemical Society},
-  doi     = {10.1021/acs.cgd.6c01638}
+  doi     = {10.1021/acs.cgd.6c01638},
+  note    = {Special issue \`\`Theory Meets Experiment in Molecular Crystals: Celebrating the Career of Prof. Sally Price FRS''}
 }`,
   },
   {

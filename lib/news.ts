@@ -9,7 +9,7 @@ export interface NewsItem {
 export const NEWS: NewsItem[] = [
   {
     date: '2026-12', label: 'December 2026',
-    text: 'The acridine polymorph paper is published in Crystal Growth & Design, with the crystal structure of Form VIII.',
+    text: 'The acridine polymorph paper is published in Crystal Growth & Design, in the special issue celebrating the career of Prof. Sally Price.',
     href: '/publications/acridine-2026',
   },
   {

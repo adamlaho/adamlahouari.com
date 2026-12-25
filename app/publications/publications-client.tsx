@@ -44,7 +44,7 @@ export function PublicationsList({ citations }: { citations: Record<string, numb
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const found = PUBLICATIONS_BY_DATE.filter((p) => {
     if (wanted && !p.tags.some((t) => wanted.includes(t))) return false;
-    const text = [p.title, p.venue, p.venueShort, ...p.authors, ...p.tags].join(' ').toLowerCase();
+    const text = [p.title, p.venue, p.specialIssue ?? '', p.venueShort, ...p.authors, ...p.tags].join(' ').toLowerCase();
     return words.every((w) => text.includes(w));
   });
 

@@ -180,6 +180,7 @@ function CVPage() {
                 <span className="text-sm">
                   {formatAuthors(pub.authors, 6)} ({pub.year}). {pub.title}.{' '}
                   <em>{pub.venue}</em>
+                  {pub.specialIssue && <> Special issue “{pub.specialIssue}”.</>}
                   {pub.doiUrl && (
                     <>
                       {' '}

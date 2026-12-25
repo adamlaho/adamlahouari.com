@@ -84,7 +84,7 @@ export default async function Page({ params }: Props) {
             </span>
           ))}
         </p>
-        <p className="mt-3 text-fg-muted"><em>{pub.venue}</em></p>
+        <p className="mt-3 text-fg-muted"><em>{pub.venue}</em>{pub.specialIssue && <> Special issue “{pub.specialIssue}”.</>}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           {pub.doiUrl && pub.type !== 'preprint' && (
             <Ext href={pub.doiUrl} className="btn btn-primary">
