@@ -22,12 +22,14 @@ def gloss():
         if not k.startswith(('box', 'hs')): shiny(m)
 def focus(d, f=2.2): c = mol.S.camera.data; c.dof.use_dof = True; c.dof.focus_distance = d; c.dof.aperture_fstop = f/10
 # d_norm colours: red = closer than contact, white = contact, blue = further apart
-def dcol(d, lo=-.72, hi=1.1):
+LO = -.72
+def dcol(d, lo=None, hi=1.1):
+    lo = lo or LO
     red, white, blue = [np.array(rgb(h)[:3]) for h in ('#ff0218', '#ded6ff', '#1c36f0')]; x = np.where(d < 0, np.clip(d/lo, 0, 1)**.55, np.clip(d/hi, 0, 1)**.8)[:, None]
     return np.where(d[:, None] < 0, white*(1-x)+red*x, white*(1-x)+blue*x)
 def hs_mesh(name, kind='solid', m=0):
     z = np.load(f'/home/claude/film/hs_{name}_{m}.npz'); c = z['v']; cell, mols = crystal(name); cen = mols[m][1].mean(0); me = bpy.data.meshes.new('hs'); me.from_pydata((c-cen).tolist(), [], z['f'].tolist()); me.shade_smooth()
-    a = me.color_attributes.new('dn', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[dcol(z['d']), np.ones(len(c))].ravel()); g = me.attributes.new('heat', 'FLOAT', 'POINT'); g.data.foreach_set('value', np.clip(-z['d']/.72, 0, 1)); me.materials.append(hs_mat(kind)); return me, cen
+    a = me.color_attributes.new('dn', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[dcol(z['d']), np.ones(len(c))].ravel()); g = me.attributes.new('heat', 'FLOAT', 'POINT'); g.data.foreach_set('value', np.clip(z['d']/LO, 0, 1)); me.materials.append(hs_mat(kind)); return me, cen
 def hs_mat(kind):
     if 'hs'+kind in mol._M: return mol._M['hs'+kind]
     m = bpy.data.materials.new('hs'+kind); mol._M['hs'+kind] = m; m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; at = n.new('ShaderNodeVertexColor'); at.layer_name = 'dn'; h = n.new('ShaderNodeAttribute'); h.attribute_name = 'heat'

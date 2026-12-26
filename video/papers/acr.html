@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:A;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:A;src:url(archivo-ext.woff2);font-weight:100 900;font-stretch:62% 125%;unicode-range:U+0100-02BA,U+1E00-1E9F}
+body{margin:0;background:#000}canvas{display:block}</style><canvas id=c width=1080 height=1920></canvas><script>
+const g=c.getContext('2d'),W=1080,H=1920,C={fg:'#fff',mut:'#c9bfe0',y:'#ffd23f',p:'#ff3b6b',b:'#7fb2ff',ink:'#0b0618'};let T,S={};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-(1-cl(x))**3,ez=x=>{x=cl(x);return x<.5?4*x**3:1-(-2*x+2)**3/2},pop=x=>{x=cl(x);return 1+2.2*(x-1)**3+1.2*(x-1)**2};
+const at=(w,a=0)=>T.caps.find(k=>k.s.startsWith(w)&&k.t0>=a).t0;
+const T_=(s,x,y,z,col=C.fg,w=800,al='center',st=100)=>{g.font=`${w} ${z}px A`;g.textAlign=al;g.fillStyle=col;g.shadowColor='#000c';g.shadowBlur=26;g.shadowOffsetY=3;s.split('\n').forEach((l,i)=>g.fillText(l,x,y+i*z*1.08));g.shadowBlur=0;g.shadowOffsetY=0};
+const A=(a,f)=>{if(a<=0)return;g.save();g.globalAlpha*=cl(a);f();g.restore()};
+const Pop=(x,y,u,f)=>{if(u<=0)return;g.save();g.translate(x,y);const k=.55+.45*pop(u/.28);g.scale(k,k);g.globalAlpha*=cl(u/.1);f();g.restore()};
+const pill=(s,x,y,z,bg,fg=C.ink)=>{g.font=`800 ${z}px A`;const w=g.measureText(s).width+z*1.1;g.fillStyle=bg;g.beginPath();g.roundRect(x-w/2,y-z*.98,w,z*1.42,z*.3);g.fill();g.fillStyle=fg;g.textAlign='center';g.fillText(s,x,y)};
+const small=s=>T_(s,540,1612,30,C.mut,600);
+const line=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+const O={
+ hook:(t)=>{const e=at('Eight');Pop(540,330,t+.3,()=>T_(t<e?'1 molecule':'8 crystals',0,0,140,t<e?C.fg:C.y,900));small('Acridine')},
+ one:(t,u)=>{Pop(540,330,u,()=>T_('acridine',0,0,120,C.fg,900));if(t>at('In a'))small('Hirshfeld surface, computed from the real crystal')},
+ II:(t,u)=>{Pop(540,330,u,()=>T_('Form II',0,0,130,C.fg,900));small('Real crystal structure')},
+ IV:(t,u)=>{Pop(540,330,u,()=>T_('Form IV',0,0,130,C.fg,900));small('Real crystal structure')},
+ VIII:(t,u)=>{Pop(540,330,u,()=>T_('Form VIII',0,0,130,C.fg,900));Pop(540,445,t-at('and solved'),()=>pill('structure solved',0,0,54,C.y));small(t<at('and solved')?'Real crystal structure':'CCDC 2588913')},
+ tie:(t,u)=>{A(.62*out(u/.4),()=>{g.fillStyle='#05030d';g.fillRect(0,0,W,H)});const R=[['III',-.99],['II',0],['VII',2.27],['VI',2.66],['VIII',2.68],['IX',2.83]],X=v=>300+(v+1)*160,y0=470;Pop(540,310,u-.1,()=>T_('most stable?',0,0,104,C.fg,900));
+  const k=out((t-at('six of'))/.5);A(k,()=>{g.fillStyle='#ffd23f2e';g.beginPath();g.roundRect(X(-1)-44,y0-62,X(3)-X(-1)+60,850,24);g.fill()});
+  R.forEach(([l,v],i)=>{const y=y0+i*138,f=out((u-.3-i*.13)/.5);if(f<=0)return;T_(l,96,y+20,62,C.fg,900,'left');line(X(-1),y,X(3),y,'#ffffff30',5);const x=X(0)+(X(v)-X(0))*f;g.fillStyle=i?C.b:C.y;g.beginPath();g.arc(x,y,30,0,7);g.fill();A(f*2-1,()=>T_((v>0?'+':v<0?'\u2212':'')+(v?Math.abs(v).toFixed(2):'0'),x+(v>1?-48:48),y+18,48,C.fg,800,v>1?'right':'left'))});
+  small('Free energy at 300 K in kJ/mol, compared with Form II (Reg-TI)')},
+ add:(t,u)=>{const w=at('We added'),q=at('With'),f=at('Form II');if(t<w)Pop(540,330,u-.1,()=>T_('a small push',0,0,116,C.fg,900));else if(t<q)Pop(540,330,t-w,()=>T_('+ 5%',0,20,190,C.y,900));else{Pop(540,330,t-q,()=>pill('anthracene',0,0,96,'#ffc21f'));Pop(540,470,t-f,()=>T_('Form II appears',0,0,84,C.fg,900))}small('Yellow: anthracene in place of acridine. Illustration')},
+ limit:(t,u)=>{A(.45*out(u/.4),()=>{g.fillStyle='#05030d';g.fillRect(0,0,W,H)});const w=at('We tried'),n=at('and 7');Pop(540,330,t-w,()=>T_('18 additives',0,0,120,C.fg,900));for(let i=0;i<18;i++){const x=540+(i%6-2.5)*132,y=520+Math.floor(i/6)*150,f=t-w-.1-i*.05,no=i>10;Pop(x,y,f,()=>{const z=no&&t>n+(i-11)*.05;g.fillStyle=z?'#0b0618cc':no?'#ffffff':'#ffffff';g.fillStyle=z?'#0b0618cc':'#f5f0ff';g.beginPath();g.arc(0,0,50,0,7);g.fill();if(z){g.lineCap='round';line(-20,-20,20,20,C.p,13);line(20,-20,-20,20,C.p,13)}})}},
+ end:(t,u)=>{Pop(540,300,t-at('in Crystal')+.1,()=>T_('Out now',0,0,140,C.y,900));Pop(540,425,t-at('in Crystal')-.15,()=>pill('Crystal Growth & Design',0,0,60,'#fff'));T_('Special issue for Prof. Sally Price',540,1668,34,'#fff',700);small('doi.org/10.1021/acs.cgd.6c01638')}};
+const KEY=/Eight|acridine|Form|its structure|kJ|tie|push|5%|anthracene|7 did|out now|Design/;
+const cache=new Map();async function img(s,i){const k=`acr/${s}/${String(i).padStart(4,'0')}.jpg`;if(cache.has(k))return cache.get(k);let j=i,r=await fetch(k);while(!r.ok&&j>0)r=await fetch(`acr/${s}/${String(--j).padStart(4,'0')}.jpg`);const b=r.ok?await createImageBitmap(await r.blob()):null;cache.set(k,b);if(cache.size>30){const f=cache.keys().next().value;cache.get(f)?.close?.();cache.delete(f)}return b}
+async function draw(t){let n=T.shots.findIndex(s=>t<s.t1);if(n<0)n=T.shots.length-1;const s=T.shots[n],u=t-s.t0,b=await img(s.name,Math.max(0,Math.round(u*24)));g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+ // a short punch-in at each cut, and a shake on the hits
+ let k=1+.07*(1-out(u/.35)),dx=0,dy=0;if(!n)k=1;for(const h of [at('Eight'),at('and solved'),at('4 kJ'),at('Form II appears'),at('and 7')]){const q=t-h;if(q>0&&q<.4){const a=(1-q/.4)**2*16;dx+=a*Math.sin(q*75);dy+=a*Math.cos(q*61)}}
+ k*=1.022;if(b){g.imageSmoothingQuality='high';g.drawImage(b,540-540*k+dx,960-960*k+dy,W*k,H*k)}
+ let m=g.createLinearGradient(0,1180,0,1920);m.addColorStop(0,'#05030d00');m.addColorStop(.45,'#05030d99');m.addColorStop(1,'#05030dcc');g.fillStyle=m;g.fillRect(0,1180,W,740);m=g.createLinearGradient(0,0,0,620);m.addColorStop(0,'#05030daa');m.addColorStop(1,'#05030d00');g.fillStyle=m;g.fillRect(0,0,W,620);
+ if(n&&u<.12)A(.35*(1-u/.12),()=>{g.fillStyle='#fff';g.fillRect(0,0,W,H)});
+ O[s.name]?.(t,u);
+ const q=T.caps.filter(x=>t>=x.t0-.04).pop();if(q&&t<q.t1+.35){let z=108;g.font=`900 ${z}px A`;const w=g.measureText(q.s).width;if(w>950)z*=950/w;Pop(540,1500,t-q.t0+.06,()=>T_(q.s,0,0,z,KEY.test(q.s)?C.y:C.fg,900))}}
+window.ready=(async()=>{T=await(await fetch('v/acr/t.json')).json();await Promise.all(['600','800','900'].map(w=>document.fonts.load(w+' 60px A')))})();window.shot=async t=>{await draw(t);return c.toDataURL('image/jpeg',.93)};
+</script>

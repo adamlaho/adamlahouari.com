@@ -1,11 +1,11 @@
 from look import *
 import json
-T = json.load(open('/home/claude/film/v/pilot/t.json')); SH = {s['name']: s for s in T['shots']}
+T = json.load(open('/home/claude/film/v/'+os.environ.get('VID', 'pilot')+'/t.json')); SH = {s['name']: s for s in T['shots']}
 def say(shot, word): return next(c['t0'] for c in T['caps'] if c['s'].startswith(word) and SH[shot]['t0']-.2 <= c['t0'] < SH[shot]['t1'])-SH[shot]['t0']
 W, H, N = int(os.environ.get('W', 720)), int(os.environ.get('HH', 1280)), int(os.environ.get('N', 6)); rng = np.random.default_rng(5)
 back = lambda x: (lambda x: 1+2.4*(x-1)**3+1.4*(x-1)**2)(min(1, max(0, x)))
 def film(name, step):
-    d = f'/home/claude/film/pilot/{name}'; os.makedirs(d, exist_ok=True); n = int(round((SH[name]['t1']-SH[name]['t0'])*24))+1; t0 = time.time()
+    d = f'/home/claude/film/{os.environ.get("VID", "pilot")}/{name}'; os.makedirs(d, exist_ok=True); n = int(round((SH[name]['t1']-SH[name]['t0'])*24))+1; t0 = time.time()
     F = [round(n*q) for q in (.12, .5, .92)] if 'still' in sys.argv else range(n); part = next((a for a in sys.argv if '/' in a), None)
     if part: i, k = map(int, part.split('/')); F = [f for f in F if f % k == i]
     for f in F:
