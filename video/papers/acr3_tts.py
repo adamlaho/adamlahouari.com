@@ -19,7 +19,7 @@ L = [('mic', "Same molecule.", "Same molecule.", .5), ('mic', "Different crystal
  ('end', "Experiments and theory, working together. The paper is out now, in Crystal Growth and Design.", "Experiments and theory,|working together.|The paper is out now,|in Crystal Growth|& Design.", .3)]
 k = Kokoro('/home/claude/vid/k.onnx', '/home/claude/vid/v.bin'); sr = 24000; t = .12; buf = [np.zeros(int(sr*t), np.float32)]; caps = []; shots = {}
 for n, (s, say, cap, gap) in enumerate(L):
-    a, _ = k.create(say, voice='am_michael', speed=1.14, lang='en-us'); nz = np.where(np.abs(a) > .01)[0]; a = a[max(0, nz[0]-300):nz[-1]+900].astype(np.float32); d = len(a)/sr
+    a, _ = k.create(say, voice='af_heart', speed=1.08, lang='en-us'); nz = np.where(np.abs(a) > .01)[0]; a = a[max(0, nz[0]-300):nz[-1]+900].astype(np.float32); d = len(a)/sr
     # sentence breaks are the long silences: use them to place the groups that follow
     G = cap.split('|'); w = np.array([len(g)+(5 if g[-1] in '.?,' else 1) for g in G], float); 
     e = np.convolve(np.abs(a), np.ones(480)/480, 'same'); q = e < .012; runs = []; i = 0
