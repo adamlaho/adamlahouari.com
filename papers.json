@@ -1,6 +1,26 @@
 {
- "updated": "2026-12-25T17:23:48+00:00",
+ "updated": "2026-12-26T16:38:43+00:00",
  "posts": [
+  {
+   "date": "2026-12-26",
+   "title": "One new paper on molecular crystals",
+   "parts": [
+    [
+     "One new paper since the last post, on molecular crystals."
+    ],
+    [
+     "The closest match is ",
+     {
+      "paper": "doi:10.1021/acs.cgd.6c01638"
+     },
+     " by Lahouari et al. (Crystal Growth & Design)."
+    ]
+   ],
+   "papers": [
+    "doi:10.1021/acs.cgd.6c01638"
+   ],
+   "by": "pattern"
+  },
   {
    "date": "2026-12-25",
    "title": "90 new papers, most on machine-learned potentials",
@@ -133,6 +153,28 @@
   }
  ],
  "papers": [
+  {
+   "id": "doi:10.1021/acs.cgd.6c01638",
+   "title": "The Acridine Polymorph Landscape: Characterization and Selective Control by Additives",
+   "source": "Crystal Growth & Design",
+   "authors": [
+    "Adam Lahouari",
+    "Hengyu Zhou",
+    "Nikolaos Galanakis",
+    "Michael Kilgour",
+    "Daisuke Kuroshima",
+    "Jihye Han",
+    "Bart Kahr",
+    "Mark E. Tuckerman"
+   ],
+   "url": "https://doi.org/10.1021/acs.cgd.6c01638",
+   "date": "2026-12-25",
+   "summary": "",
+   "more": 2,
+   "topic": "Molecular crystals",
+   "added": "2026-12-26",
+   "score": 17
+  },
   {
    "id": "doi:10.1021/acs.jctc.6c01879",
    "title": "Jacobian-Sorted Fundamental Invariants as a Compact Set of Neural Network Descriptors in Representing Accurate Potential Energy Surfaces",

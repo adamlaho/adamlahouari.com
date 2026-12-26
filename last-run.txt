@@ -1,4 +1,4 @@
-from_arxiv: 41 candidates
-from_crossref: 426 candidates
+from_arxiv: 33 candidates
+from_crossref: 406 candidates
 1 new papers
-    1 Machine-learned potent Journal of Chemical Theory Jacobian-Sorted Fundamental Invariants as a Compact Set of Neural Network Descriptors in Representing Accurate Potential
+   17 Molecular crystals     Crystal Growth & Design    The Acridine Polymorph Landscape: Characterization and Selective Control by Additives
