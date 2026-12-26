@@ -43,7 +43,7 @@ a, b = cap('We sim'), cap('and compare')+1.2; q = Q(b-a); u = q/q[-1]; ph = np.c
 r = f_(f_(rng.normal(0, 1, len(q)), 500, 'high'), 1500)*(.55+.45*np.sin(2*np.pi*(5*q+5*q*u)))*(.25+.75*u)*np.minimum(1, q/.4)*np.minimum(1, (q[-1]-q)/.4); put(r, a, .13)     # shaking grows with temperature
 put(np.sin(2*np.pi*np.cumsum(110+110*u)/sr)*np.minimum(1, q/.5)*np.minimum(1, (q[-1]-q)/.5), a, .035)
 put(whoosh(1.0, 1300), sh['plot']+.0, .10); put(tick(1350), cap('At room')+.1, .12); put(pop(420), cap('Form III is')-.05, .24)
-put(pop(420), cap('are all')-.05, .2); put(thud(), cap('It is almost')-.05, .2)
+put(pop(420), cap('are within')-.05, .2)
 put(pop(330), cap('we add')+.02, .26); put(glass(1175, .35), cap('anthracene'), .10, .4)
 for k, g in ((0, .2), (.35, .2)): put(clack(), cap('With 5')+.62+k, g*1.6, -.3 if k == 0 else .3); put(whoosh(.5), cap('With 5')+.1+k, .08)
 put(whoosh(.55), cap('it favors')+.8, .16); put(thud(), cap('it favors')+1.25, .22)
