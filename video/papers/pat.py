@@ -4,7 +4,7 @@ import csd
 DIR = dict(II=((0, 1, 0), 'a'), III=((1, 0, 0), 'b'), IV=((1, 0, 0), 'b'), VI=((1, 0, 0), 'b'), VII=((1, 0, 0), 'b'), VIII=((1, 0, 0), 'b'), IX=((0, 0, 1), 'b'))
 def frame(name, d=None, up=None):
     cell = csd.crystal(name)[0]; a, b = DIR.get(name, (None, None)); v = np.array(d or a)@cell; L = np.linalg.norm(v); v = v/L; u = cell['abc'.index(up or b)]; u = u-(u@v)*v; u = u/np.linalg.norm(u); return np.array([np.cross(v, u), v, u]), L
-def wall(name, wx, wz, parent=None, r=.6, cols=(VIO, COR), d=None, up=None):
+def wall(name, wx, wz, parent=None, r=.6, cols=(VIO, VIO), d=None, up=None):
     cell, mols = csd.crystal(name); R, L = frame(name, d, up); o = np.mean([x.mean(0) for _, x in mols], 0); res = []; K = 9
     for i in np.ndindex(2*K+1, 2*K+1, 2*K+1):
         t = (np.array(i)-K)@cell

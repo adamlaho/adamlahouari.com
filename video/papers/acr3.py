@@ -42,7 +42,7 @@ def snap():
             if j > i: stick(fr[i], fr[j], .09, bx, G)
     ms = []
     for e, x in mols:
-        c = np.linalg.solve(cell.T, x.mean(0)); x = x-np.floor(c)@cell-cen; n = np.linalg.svd(x-x.mean(0))[2][2]; ms.append((tile(e, x, G, VIO if n[1]*n[0] > 0 else COR, .46, hyd=False), x.mean(0)))
+        c = np.linalg.solve(cell.T, x.mean(0)); x = x-np.floor(c)@cell-cen; n = np.linalg.svd(x-x.mean(0))[2][2]; ms.append((tile(e, x, G, VIO, .46, hyd=False), x.mean(0)))
     R = rng.uniform(-2.4, 2.4, (len(ms), 5, 3)); t2 = say('snap', 'uses geo')
     def step(t):
         for i, (m, h) in enumerate(ms):
