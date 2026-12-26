@@ -46,7 +46,7 @@ put(whoosh(1.0, 1300), sh['plot']+.0, .10); put(tick(1350), cap('At room')+.1, .
 put(pop(420), cap('are within')-.05, .2)
 put(pop(330), cap('we add')+.02, .26); put(glass(1175, .35), cap('anthracene'), .10, .4)
 for k, g in ((0, .2), (.35, .2)): put(clack(), cap('With 5')+.62+k, g*1.6, -.3 if k == 0 else .3); put(whoosh(.5), cap('With 5')+.1+k, .08)
-put(whoosh(.55), cap('it favors')+.8, .16); put(thud(), cap('it favors')+1.25, .22)
+put(whoosh(.55), cap('Here is')-.35, .16); put(thud(), cap('Here is')+.1, .22)
 a = cap('than in')-.1; q = Q(.9); put(np.sin(2*np.pi*np.cumsum(180+260*np.linspace(0, 1, len(q))**.6)/sr)*np.sin(np.pi*np.linspace(0, 1, len(q)))**.7, a, .06); put(tick(1200), a+.85, .14)
 for i in range(18): put(pop(400+10*i), cap('We tried')-.9+i*.04, .055, (i % 6-2.5)*.25)
 for i in range(7): put(tick(800-20*i), cap('and 7')+i*.05, .13, (i-3)*.2)
