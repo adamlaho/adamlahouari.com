@@ -1,7 +1,7 @@
 import json, os, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 # shot, spoken, caption words (| = new caption group), pause after
-L = [('mic', "All these crystals are made of the same molecule. How many different ones can it form? And can we choose which one we get?", "All these crystals are made|of the same molecule.|How many different ones|can it form?|And can we choose|which one we get?", .3),
+L = [('mic', "Same molecule.", "Same molecule.", .5), ('mic', "Different crystals.", "Different crystals.", .45), ('mic', "Can we choose which one we get?", "Can we choose|which one we get?", .4),
  ('one', "It is called acridine. It is small and flat, like a tile.", "It is called acridine.|It is small and flat,|like a tile.", .25),
  ('walls', "Lay the tiles in different ways, and you get different crystals.", "Lay the tiles|in different ways,|and you get|different crystals.", .5),
  ('viii', "For form eight, nobody had solved the structure. So we started in the lab. We grew a crystal, and solved it with X-rays.", "For Form VIII,|nobody had solved|the structure.|So we started in the lab.|We grew a crystal,|and solved it|with X-rays.", .4),
