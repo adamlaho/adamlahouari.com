@@ -1,0 +1,2 @@
+import { chromium } from '/home/claude/shots/node_modules/playwright/index.mjs'; import fs from 'fs';
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('http://localhost:8124/acr3.html');await p.evaluate(()=>window.ready);let i=0;for(const t of process.argv.slice(2))fs.writeFileSync(`v/acr3/s${String(i++).padStart(2,'0')}.jpg`,Buffer.from((await p.evaluate(t=>shot(+t),t)).split(',')[1],'base64'));await b.close();
